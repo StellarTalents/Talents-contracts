@@ -35,9 +35,9 @@ This is **Repo 1 of 3** in the StellarTalents project:
 
 | Repo | Description |
 |------|-------------|
-| `sorobanlard-contract` ← you are here | Soroban smart contract (Rust) |
-| `sorobanlard-backend` | NestJS REST API + content management |
-| `sorobanlard-frontend` | Next.js student and instructor portal |
+| `Talents-contracts` ← you are here | Soroban smart contract (Rust) |
+| `Talents-backend` | NestJS REST API + content management |
+| `Talents-frontend` | Next.js student and instructor portal |
 
 ---
 
@@ -382,7 +382,7 @@ The backend listens to these events and updates the database, sends notification
 ## Project Structure
 
 ```
-sorobanlard-contract/
+Talents-contracts/
 ├── Cargo.toml                         ← Rust workspace config
 ├── Cargo.lock
 ├── .cargo/
@@ -428,8 +428,8 @@ stellar keys fund my-account --network testnet
 ## Setup & Installation
 
 ```bash
-git clone https://github.com/your-org/sorobanlard-contract.git
-cd sorobanlard-contract
+git clone https://github.com/StellarTalents/Talents-contracts.git
+cd Talents-contracts
 cargo check
 ```
 
