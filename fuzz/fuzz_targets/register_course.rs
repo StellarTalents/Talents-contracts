@@ -2,7 +2,7 @@
 
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, String, Vec};
-use sorobanlard::{StellarTalentsContract, StellarTalentsContractClient};
+use stellartalents::{StellarTalentsContract, StellarTalentsContractClient};
 
 // Mirrors StellarTalentsContract::MAX_COURSE_ID_LEN, which is private to the crate.
 const MAX_COURSE_ID_LEN: usize = 256;

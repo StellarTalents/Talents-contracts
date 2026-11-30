@@ -54,7 +54,7 @@ jobs:
           WARN_THRESHOLD=45
           status=0
           for enum in DataKey DataKey2; do
-            count=$(awk "/pub enum $enum[[:space:]]*\\{/{flag=1;next} flag&&/^[[:space:]]*\\}/{flag=0} flag" contracts/sorobanlard/src/lib.rs \
+            count=$(awk "/pub enum $enum[[:space:]]*\\{/{flag=1;next} flag&&/^[[:space:]]*\\}/{flag=0} flag" contracts/stellartalents/src/lib.rs \
               | grep -E '^[[:space:]]*[A-Z][A-Za-z0-9_]*' \
               | grep -vE '^[[:space:]]*//' \
               | wc -l | tr -d ' ')
@@ -120,7 +120,7 @@ jobs:
               echo "$file:$lineno: panic message must start lowercase: $literal"
               status=1
             fi
-          done < <(grep -rnE 'panic!\(' --include='lib.rs' contracts/sorobanlard/src)
+          done < <(grep -rnE 'panic!\(' --include='lib.rs' contracts/stellartalents/src)
           exit $status
 
   coverage:
@@ -180,7 +180,7 @@ jobs:
       # Fails on any advisory not ignored (with rationale) in .cargo/audit.toml,
       # so the job passes only when the current dependency tree audits clean.
       - name: Audit Cargo.lock against RustSec
-        run: make -C contracts/sorobanlard audit
+        run: make -C contracts/stellartalents audit
 
   script-tests:
     name: Doc checker script tests

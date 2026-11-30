@@ -2,7 +2,7 @@
 
 This is a self-review checklist for maintainers. Work through it before any external audit. Generic Soroban/Rust checklists don't cover this contract's specific risks, so this one focuses on them. It is ordered by impact: **fund-moving operations first**, then **access control**, then **availability / DoS**.
 
-All functions are in [`contracts/sorobanlard/src/lib.rs`](contracts/sorobanlard/src/lib.rs). Related issues are linked as `#NN`. Related invariants (see [INVARIANTS.md](INVARIANTS.md)) are shown as `INV-NN`.
+All functions are in [`contracts/stellartalents/src/lib.rs`](contracts/stellartalents/src/lib.rs). Related issues are linked as `#NN`. Related invariants (see [INVARIANTS.md](INVARIANTS.md)) are shown as `INV-NN`.
 
 **How to use it:** tick each item only after reading the code path, and link the commit you reviewed. When an item is accepted as a known risk rather than fixed, write down the decision and why next to it.
 

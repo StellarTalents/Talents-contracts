@@ -6,7 +6,7 @@ under the per-transaction instruction limit now that enrollment does more work
 
 ## Status
 
-- The benchmark is in `contracts/sorobanlard/src/test.rs` as
+- The benchmark is in `contracts/stellartalents/src/test.rs` as
   `bench_batch_enroll_at_max_batch_size`. It is `#[ignore]`d so the normal suite
   stays fast.
 - **No numbers are recorded yet.** The table below must be filled in from a

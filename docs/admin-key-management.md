@@ -104,7 +104,7 @@ use a smart account.
 ## Rotating an admin
 
 Rotation is two steps and is subject to a cooldown. Read
-`transfer_admin` and `accept_admin` in `contracts/sorobanlard/src/lib.rs`
+`transfer_admin` and `accept_admin` in `contracts/stellartalents/src/lib.rs`
 before you start.
 
 1. Set up the new pair of smart accounts (or the new keyholder sets) and verify

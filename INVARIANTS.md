@@ -4,7 +4,7 @@ This file lists the core financial and state-machine invariants the contract rel
 
 ## Test convention
 
-Tests that verify an invariant live in the `invariants` submodule at the bottom of [`contracts/sorobanlard/src/test.rs`](contracts/sorobanlard/src/test.rs). They are named:
+Tests that verify an invariant live in the `invariants` submodule at the bottom of [`contracts/stellartalents/src/test.rs`](contracts/stellartalents/src/test.rs). They are named:
 
 ```
 test_invariant_invNN_<short_description>
@@ -81,8 +81,8 @@ enforces it, and cross-referenced to the tests that verify it. Its purpose
 is to give an external audit, and future property-based tests, one list to
 check against.
 
-- Code: [contracts/sorobanlard/src/lib.rs](contracts/sorobanlard/src/lib.rs)
-- Tests: [contracts/sorobanlard/src/test.rs](contracts/sorobanlard/src/test.rs)
+- Code: [contracts/stellartalents/src/lib.rs](contracts/stellartalents/src/lib.rs)
+- Tests: [contracts/stellartalents/src/test.rs](contracts/stellartalents/src/test.rs)
 - Lifecycles: [STATE_MACHINES.md](STATE_MACHINES.md)
 
 **Status legend**

@@ -9,7 +9,7 @@ and update the backend mapping in the same PR.
 ## How to read this table
 
 - **Contract condition** — the panic message / condition raised by the contract
-  (see `contracts/sorobanlard/src/lib.rs`).
+  (see `contracts/stellartalents/src/lib.rs`).
 - **End-user meaning** — what the user should be told happened.
 - **API response** — the HTTP status and error `code` the backend returns when
   it surfaces this contract failure.

@@ -48,10 +48,10 @@ if [ -n "${WASM:-}" ]; then
   [ -f "$WASM" ] || die "WASM is set but $WASM does not exist"
   step "using prebuilt artifact $WASM"
 else
-  step "building sorobanlard.wasm"
+  step "building stellartalents.wasm"
   (cd "$ROOT" && stellar contract build) || die "contract build failed" 2
-  WASM="$(find "$ROOT/target" -name 'sorobanlard.wasm' -print -quit)"
-  [ -n "$WASM" ] || die "build succeeded but sorobanlard.wasm was not found under target/" 2
+  WASM="$(find "$ROOT/target" -name 'stellartalents.wasm' -print -quit)"
+  [ -n "$WASM" ] || die "build succeeded but stellartalents.wasm was not found under target/" 2
   echo "built $WASM"
 fi
 

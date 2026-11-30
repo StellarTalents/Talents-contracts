@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOC="${INVARIANTS_DOC:-$ROOT/INVARIANTS.md}"
-TESTS="${INVARIANTS_TESTS:-$ROOT/contracts/sorobanlard/src/test.rs}"
+TESTS="${INVARIANTS_TESTS:-$ROOT/contracts/stellartalents/src/test.rs}"
 
 documented=$( (grep -oE '^### INV-[0-9]+' "$DOC" || true) | grep -oE '[0-9]+' | sort -u || true)
 tested=$( (grep -oE 'fn test_invariant_inv[0-9]+_' "$TESTS" || true) | grep -oE '[0-9]+' | sort -u || true)

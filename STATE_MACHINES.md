@@ -5,7 +5,7 @@ the two lifecycles that matter most: a course's `CourseStatus`, and a
 student's `Enrollment`. Each row names the function that causes the
 transition, who may call it, and the checks that must pass.
 
-All function references are in [contracts/sorobanlard/src/lib.rs](contracts/sorobanlard/src/lib.rs).
+All function references are in [contracts/stellartalents/src/lib.rs](contracts/stellartalents/src/lib.rs).
 The financial guarantees that ride on these transitions are listed in
 [INVARIANTS.md](INVARIANTS.md).
 

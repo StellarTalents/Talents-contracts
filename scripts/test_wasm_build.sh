@@ -3,15 +3,15 @@
 # expected wasm files, and that the soroban-sdk test host can load them (#341).
 #
 # Requires the wasm32v1-none Rust target and the stellar CLI (see
-# contracts/sorobanlard/Makefile for toolchain assumptions).
+# contracts/stellartalents/Makefile for toolchain assumptions).
 #
 # Usage: scripts/test_wasm_build.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CONTRACT_DIR="$ROOT/contracts/sorobanlard"
-WASM="$ROOT/target/wasm32v1-none/release/sorobanlard.wasm"
-WASM_OPT="$ROOT/target/wasm32v1-none/release/sorobanlard.optimized.wasm"
+CONTRACT_DIR="$ROOT/contracts/stellartalents"
+WASM="$ROOT/target/wasm32v1-none/release/stellartalents.wasm"
+WASM_OPT="$ROOT/target/wasm32v1-none/release/stellartalents.optimized.wasm"
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -33,7 +33,7 @@ assert_wasm "$WASM_OPT"
 
 echo "== load wasm in soroban-sdk test host"
 for wasm in "$WASM" "$WASM_OPT"; do
-  SOROBANLARD_WASM="$wasm" cargo test --manifest-path "$CONTRACT_DIR/Cargo.toml" \
+  STELLARTALENTS_WASM="$wasm" cargo test --manifest-path "$CONTRACT_DIR/Cargo.toml" \
     --test wasm_load -- --ignored
 done
 

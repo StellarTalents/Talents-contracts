@@ -1,7 +1,7 @@
 # Storage Key Classification
 
 This document classifies every `DataKey` and `DataKey2` variant in
-`contracts/sorobanlard/src/lib.rs` by the Soroban storage tier it uses. Keep it
+`contracts/stellartalents/src/lib.rs` by the Soroban storage tier it uses. Keep it
 in sync whenever a key is added, renamed, or moved.
 
 `DataKey2` exists only because `#[contracttype]` enums have a variant-count

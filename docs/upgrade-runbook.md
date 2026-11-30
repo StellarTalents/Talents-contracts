@@ -5,7 +5,7 @@ testnet with the **same Wasm hash** that will go to mainnet. Only after the
 rehearsal passes may the upgrade be proposed on mainnet.
 
 This runbook covers the two-step, time-locked upgrade flow implemented in
-`contracts/sorobanlard/src/lib.rs`:
+`contracts/stellartalents/src/lib.rs`:
 
 | Function | Who signs | Purpose |
 |---|---|---|
@@ -29,7 +29,7 @@ like mainnet, not an empty contract.
 - The admin and secondary admin for mainnet are different addresses from the
   rehearsal keys. The rehearsal uses testnet-only keys.
 - Build tooling from the [README](../README.md#building). The Makefile lives in
-  `contracts/sorobanlard/`, so run every `make` command from there.
+  `contracts/stellartalents/`, so run every `make` command from there.
 
 Set these once in your shell. The values are examples:
 
@@ -43,11 +43,11 @@ export CONTRACT_ID=<REHEARSAL_CONTRACT_ID>
 ## Step 1: Build the candidate Wasm
 
 ```bash
-cd contracts/sorobanlard
+cd contracts/stellartalents
 make optimize
 ```
 
-The output is `target/wasm32v1-none/release/sorobanlard.optimized.wasm`.
+The output is `target/wasm32v1-none/release/stellartalents.optimized.wasm`.
 Record this path. Every later step uses this exact file.
 
 ## Step 2: Install the Wasm and record its hash
@@ -57,7 +57,7 @@ Upload the Wasm to the network. The upload returns its hash. That hash is what
 
 ```bash
 stellar contract install \
-  --wasm target/wasm32v1-none/release/sorobanlard.optimized.wasm \
+  --wasm target/wasm32v1-none/release/stellartalents.optimized.wasm \
   --source-account "$SRC" \
   --network "$NET"
 # prints the 32-byte Wasm hash, hex encoded
@@ -68,7 +68,7 @@ Run this on testnet first. The mainnet upload must use the same file. Confirm
 the hash is unchanged before proposing:
 
 ```bash
-shasum -a 256 target/wasm32v1-none/release/sorobanlard.optimized.wasm
+shasum -a 256 target/wasm32v1-none/release/stellartalents.optimized.wasm
 # the hex digest must equal NEW_WASM_HASH
 ```
 
@@ -120,7 +120,7 @@ upgrade is a real upgrade and not a fresh deploy.
 2. Initialise it with the same parameters as mainnet, using different testnet
    addresses for `admin`, `secondary_admin`, and `treasury`. The `init`
    function takes seven arguments. Check the current signature in
-   `contracts/sorobanlard/src/lib.rs` before you run it.
+   `contracts/stellartalents/src/lib.rs` before you run it.
 
 3. Seed the contract with data that exercises the storage the upgrade touches:
    at least one approved token, a registered and approved course, an

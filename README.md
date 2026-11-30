@@ -236,7 +236,7 @@ TTL extension.
 cost for revoking 100 indexed certificates. Run it with:
 
 ```sh
-cargo test -p sorobanlard benchmark_bulk_revoke_course_certificates_100_items -- --nocapture
+cargo test -p stellartalents benchmark_bulk_revoke_course_certificates_100_items -- --nocapture
 ```
 
 This test-host measurement is a baseline, not a production WASM fee quote.
@@ -398,7 +398,7 @@ Talents-contracts/
 │   ├── e2e-wasm.sh                    ← Build, deploy and drive the compiled Wasm
 │   └── smoke-test-testnet.sh          ← Post-deployment testnet smoke test
 └── contracts/
-    └── sorobanlard/
+    └── stellartalents/
         ├── Cargo.toml                 ← Contract package config
         ├── Makefile                   ← Build / deploy shortcuts
         └── src/
@@ -433,10 +433,10 @@ cd Talents-contracts
 cargo check
 ```
 
-Deployment variables that the Makefile reads (such as `STELLAR_ACCOUNT`) are listed in [`contracts/sorobanlard/.env.example`](contracts/sorobanlard/.env.example). Copy it to `.env` in that directory and export it before running `make deploy-testnet`:
+Deployment variables that the Makefile reads (such as `STELLAR_ACCOUNT`) are listed in [`contracts/stellartalents/.env.example`](contracts/stellartalents/.env.example). Copy it to `.env` in that directory and export it before running `make deploy-testnet`:
 
 ```bash
-cd contracts/sorobanlard
+cd contracts/stellartalents
 cp .env.example .env
 set -a; source .env; set +a
 ```
@@ -455,7 +455,7 @@ cargo test test_full_lifecycle     # single test
 
 `cargo test` runs against the Soroban test host, which never builds the
 contract, never deploys it and never sees the XDR a real invocation produces.
-`scripts/e2e-wasm.sh` starts from source instead: it builds `sorobanlard.wasm`,
+`scripts/e2e-wasm.sh` starts from source instead: it builds `stellartalents.wasm`,
 deploys it, runs `init`, and drives register → approve → enroll →
 mark_completed → issue_certificate → verify_certificate through
 `stellar contract invoke` against that deployment.
@@ -508,8 +508,8 @@ When a release changes a stored struct (`Course`, `Enrollment`, `Certificate`, .
 ## Building
 
 ```bash
-make build      # → target/wasm32v1-none/release/sorobanlard.wasm
-make optimize   # → target/wasm32v1-none/release/sorobanlard.optimized.wasm
+make build      # → target/wasm32v1-none/release/stellartalents.wasm
+make optimize   # → target/wasm32v1-none/release/stellartalents.optimized.wasm
 ```
 
 ---

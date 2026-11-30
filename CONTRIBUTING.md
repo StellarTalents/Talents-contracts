@@ -8,7 +8,7 @@ organized, the conventions we follow, and how to get your change merged.
 The core contract lives in a single large file:
 
 ```
-contracts/sorobanlard/
+contracts/stellartalents/
 ├── src/
 │   ├── lib.rs      # the entire contract (6000+ lines)
 │   └── test.rs     # the test suite (291 tests)
@@ -51,7 +51,7 @@ When adding a new storage key:
 
 ## Building and testing
 
-Run these from `contracts/sorobanlard/`:
+Run these from `contracts/stellartalents/`:
 
 ```sh
 # Run the full test suite

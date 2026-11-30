@@ -1,5 +1,5 @@
 [package]
-name = "sorobanlard-fuzz"
+name = "stellartalents-fuzz"
 version = "0.0.0"
 edition = "2021"
 publish = false
@@ -10,7 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 soroban-sdk = { version = "22", features = ["testutils"] }
-sorobanlard = { path = "../contracts/sorobanlard" }
+stellartalents = { path = "../contracts/stellartalents" }
 
 [[bin]]
 name = "register_course"

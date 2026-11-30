@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB_RS = ROOT / "contracts" / "sorobanlard" / "src" / "lib.rs"
+LIB_RS = ROOT / "contracts" / "stellartalents" / "src" / "lib.rs"
 README = ROOT / "README.md"
 
 PUB_FN_RE = re.compile(r"^    pub fn ([a-z_][a-z0-9_]*)\(")

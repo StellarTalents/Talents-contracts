@@ -2,7 +2,7 @@
 
 Complete every item before the first mainnet deployment, and again before any
 configuration change that the checklist covers. The checklist lists each
-admin-configurable parameter in `contracts/sorobanlard/src/lib.rs`, the setter
+admin-configurable parameter in `contracts/stellartalents/src/lib.rs`, the setter
 that changes it, what the contract uses if the setter is never called, and the
 value to set for production.
 
