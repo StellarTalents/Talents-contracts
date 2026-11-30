@@ -125,7 +125,7 @@ fn count_events_with_symbol(env: &Env, contract_id: &Address, symbol_name: &str)
 
 #[test]
 fn test_init_success() {
-    let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
+    let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Platform fee should be 20%
@@ -182,7 +182,7 @@ fn test_init_panics_when_secondary_admin_equals_treasury() {
 
 #[test]
 fn test_admin_instance_ttl_extended_on_admin_ops() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     env.ledger().with_mut(|l| {
@@ -201,7 +201,7 @@ fn test_admin_instance_ttl_extended_on_admin_ops() {
 
 #[test]
 fn test_treasury_instance_ttl_extended_on_transfer_admin() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
@@ -226,7 +226,7 @@ fn test_treasury_instance_ttl_extended_on_transfer_admin() {
 
 #[test]
 fn test_register_course_success() {
-    let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-TAILORING-001");
@@ -250,7 +250,7 @@ fn test_register_course_success() {
 
 #[test]
 fn test_register_course_custom_fee() {
-    let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
@@ -282,7 +282,7 @@ fn test_get_course_returns_none_for_nonexistent_id() {
 #[test]
 #[should_panic(expected = "course already registered")]
 fn test_register_duplicate_course() {
-    let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-DUP");
@@ -437,7 +437,7 @@ fn test_global_default_fee_increase_respects_course_fee_override_floor() {
 
 #[test]
 fn test_approve_course_success() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-BAKING-001");
@@ -484,7 +484,7 @@ fn test_approve_course_unauthorized() {
 #[test]
 #[should_panic(expected = "course is not pending approval")]
 fn test_approve_already_active_course() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-NAILS-001");
@@ -567,7 +567,7 @@ fn test_approve_course_succeeds_after_min_review_delay_elapses() {
 
 #[test]
 fn test_enroll_success_with_payment_split() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
@@ -985,7 +985,7 @@ fn test_enroll_fee_overflow() {
 #[test]
 #[should_panic(expected = "already enrolled in this course")]
 fn test_enroll_duplicate() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -1030,7 +1030,7 @@ fn test_enroll_admin_rejected() {
 
 #[test]
 fn test_enrollment_receipt_event_emitted_with_payment_breakdown() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -1202,7 +1202,7 @@ fn test_enroll_when_already_enrolled_emits_no_event() {
 #[test]
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_pending_course() {
-    let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -1338,7 +1338,7 @@ fn test_instructor_self_enrollment_rejected() {
 
 #[test]
 fn test_is_enrolled_check() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -1601,7 +1601,7 @@ fn test_get_enrollment_completed_true_for_multiple_students() {
 
 #[test]
 fn test_full_lifecycle_enroll_complete_certify() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -2013,7 +2013,7 @@ fn test_issue_certificate_reissue_does_not_emit_duplicate_event() {
 #[test]
 #[should_panic(expected = "student has not completed this course")]
 fn test_certificate_requires_completion() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -2156,7 +2156,7 @@ fn test_issue_certificate_succeeds_with_unique_certificate_id() {
 
 #[test]
 fn test_revoke_certificate() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -2697,7 +2697,7 @@ fn test_issue_certificate_without_instructor_signature() {
 
 #[test]
 fn test_pause_and_unpause_course() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-BAKING-001");
@@ -2785,7 +2785,7 @@ fn test_unpause_course_restores_enrollment() {
 #[test]
 #[should_panic(expected = "course is not active")]
 fn test_pause_course_double_pause_rejected() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-DOUBLE-PAUSE");
@@ -2810,7 +2810,7 @@ fn test_pause_course_double_pause_rejected() {
 
 #[test]
 fn test_update_platform_fee() {
-    let (env, contract_id, _, admin, sec_admin, _, _) = setup();
+    let (env, contract_id, _, admin, _sec_admin, _, _) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(client.get_platform_fee(&admin), 20);
@@ -2820,7 +2820,7 @@ fn test_update_platform_fee() {
 
 #[test]
 fn test_multiple_students_same_course() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -2853,7 +2853,7 @@ fn test_multiple_students_same_course() {
 
 #[test]
 fn test_instructor_total_earnings_across_courses() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
@@ -2908,7 +2908,7 @@ fn test_instructor_total_earnings_across_courses() {
 
 #[test]
 fn test_mark_completed_no_evidence_requires_student_auth() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -2946,7 +2946,7 @@ fn test_mark_completed_no_evidence_requires_student_auth() {
 
 #[test]
 fn test_mark_completed_with_evidence_does_not_require_student_auth() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -3122,7 +3122,7 @@ fn test_archive_course_with_refunds() {
 
 #[test]
 fn test_archive_course_incremental_refunds() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let mut students: std::vec::Vec<Address> = std::vec::Vec::new();
@@ -3165,8 +3165,8 @@ fn test_archive_course_incremental_refunds() {
 
     // Second refund batch: remaining 3 students
     let mut batch2 = soroban_sdk::Vec::new(&env);
-    for i in 2..5 {
-        batch2.push_back(students[i].clone());
+    for student in students.iter().skip(2).take(3) {
+        batch2.push_back(student.clone());
     }
     client.archive_course(&admin, &sec_admin, &course_id, &Some(batch2));
 
@@ -3213,7 +3213,7 @@ fn test_archive_course_rejects_oversized_refund_list() {
 #[test]
 #[should_panic]
 fn test_enroll_insufficient_funds_rollback() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
     let student = Address::generate(&env);
@@ -3290,7 +3290,7 @@ fn test_treasury_update_delay() {
 #[test]
 #[should_panic(expected = "new treasury address must differ from current treasury")]
 fn test_update_treasury_same_address_rejected() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, sec_admin, treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Try to update treasury to the same address
@@ -3353,7 +3353,7 @@ fn test_update_treasury_accepts_both_admin_signatures_either_order() {
 #[test]
 #[should_panic(expected = "course_id exceeds maximum length")]
 fn test_register_course_id_too_long() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let long_id = String::from_str(&env, &"A".repeat(257));
@@ -3371,7 +3371,7 @@ fn test_register_course_id_too_long() {
 
 #[test]
 fn test_register_course_id_at_max_length_succeeds() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let max_id = String::from_str(&env, &"A".repeat(256));
@@ -3392,7 +3392,7 @@ fn test_register_course_id_at_max_length_succeeds() {
 #[test]
 #[should_panic(expected = "course_title exceeds maximum length")]
 fn test_issue_certificate_title_too_long() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -3431,7 +3431,7 @@ fn test_issue_certificate_title_too_long() {
 #[test]
 #[should_panic(expected = "certificate_id exceeds maximum length")]
 fn test_issue_certificate_id_too_long() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -3474,7 +3474,7 @@ fn test_issue_certificate_id_too_long() {
 #[test]
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_archive_active_course_rejected() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -3495,7 +3495,7 @@ fn test_archive_active_course_rejected() {
 #[test]
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_archive_pending_course_rejected() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
@@ -3520,7 +3520,7 @@ fn test_archive_pending_course_rejected() {
 
 #[test]
 fn test_archive_paused_course_succeeds() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -3556,7 +3556,7 @@ fn test_init_cannot_be_called_twice() {
 
 #[test]
 fn test_init_second_call_preserves_first_init_state() {
-    let (env, contract_id, _token_id, admin, sec_admin, treasury, _) = setup();
+    let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Snapshot state written by the first init call.
@@ -3602,7 +3602,7 @@ fn test_init_second_call_preserves_first_init_state() {
 #[test]
 #[should_panic(expected = "course token is not approved")]
 fn test_enroll_with_non_whitelisted_token_fails() {
-    let (env, contract_id, _, admin, sec_admin, _, instructor) = setup();
+    let (env, contract_id, _, admin, _sec_admin, _, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Create a second token that has NOT been whitelisted
@@ -3635,7 +3635,7 @@ fn test_enroll_with_non_whitelisted_token_fails() {
 
 #[test]
 fn test_enroll_succeeds_after_token_removed_from_whitelist_is_re_added() {
-    let (env, contract_id, token_id, admin, sec_admin, _, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -3666,7 +3666,7 @@ fn test_enroll_succeeds_after_token_removed_from_whitelist_is_re_added() {
 #[test]
 #[should_panic(expected = "certificate ID already exists")]
 fn test_certificate_id_collision_across_courses() {
-    let (env, contract_id, token_id, admin, sec_admin, _, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -3761,7 +3761,7 @@ fn test_two_step_admin_transfer_success() {
 #[test]
 #[should_panic(expected = "no pending admin")]
 fn test_accept_admin_without_proposal_fails() {
-    let (env, contract_id, _, _, sec_admin, _, _) = setup();
+    let (env, contract_id, _, _, _sec_admin, _, _) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
@@ -4436,7 +4436,7 @@ fn test_pause_platform_unauthorized_includes_operation() {
 #[test]
 #[should_panic(expected = "unauthorized: add_approved_token")]
 fn test_add_approved_token_unauthorized_includes_operation() {
-    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_token = Address::generate(&env);
@@ -5319,7 +5319,7 @@ fn test_register_course_invalid_token() {
 
 #[test]
 fn test_get_enrollment_authorized_access() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -5356,7 +5356,7 @@ fn test_get_enrollment_authorized_access() {
 #[test]
 #[should_panic(expected = "unauthorized")]
 fn test_get_enrollment_unauthorized_access() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let random_user = Address::generate(&env);
@@ -5628,7 +5628,7 @@ fn test_list_courses_includes_archived_course_id() {
 #[test]
 #[should_panic(expected = "already marked as completed")]
 fn test_concurrent_completion() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -5764,7 +5764,7 @@ fn test_register_course_price_at_range_boundaries_succeeds() {
 
 #[test]
 fn test_course_created_at_ledger_is_accurate() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Advance ledger
@@ -5973,7 +5973,7 @@ fn test_freeze_instructor_lifecycle() {
 
 #[test]
 fn test_student_blocklist_lifecycle() {
-    let (env, contract_id, _token_id, admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
 
@@ -7974,7 +7974,7 @@ fn test_init_sets_refund_window() {
 
     let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
-    let token_id = env
+    let _token_id = env
         .register_stellar_asset_contract_v2(token_admin)
         .address();
 
@@ -8741,7 +8741,7 @@ fn test_content_hash_survives_enroll_and_completion() {
 
 #[test]
 fn test_admin_operations_succeed_before_expiry() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry 1000 ledgers in the future
@@ -8756,7 +8756,7 @@ fn test_admin_operations_succeed_before_expiry() {
 #[test]
 #[should_panic(expected = "admin role has expired")]
 fn test_admin_operations_blocked_after_expiry() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry 10 ledgers in the future
@@ -8774,7 +8774,7 @@ fn test_admin_operations_blocked_after_expiry() {
 
 #[test]
 fn test_remove_admin_expiry() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry
@@ -8800,7 +8800,7 @@ fn test_remove_admin_expiry() {
 
 #[test]
 fn test_platform_pause_lifecycle_end_to_end() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Register and approve a course
@@ -8865,7 +8865,7 @@ fn test_platform_pause_lifecycle_end_to_end() {
 #[test]
 #[should_panic(expected = "platform is paused")]
 fn test_enroll_blocked_during_platform_pause() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -8888,7 +8888,7 @@ fn test_enroll_blocked_during_platform_pause() {
 #[test]
 #[should_panic(expected = "platform is paused")]
 fn test_batch_enroll_blocked_during_platform_pause() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -8916,7 +8916,7 @@ fn test_batch_enroll_blocked_during_platform_pause() {
 
 #[test]
 fn test_enrollment_succeeds_below_platform_cap() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set platform cap to 2 enrollments
@@ -8949,7 +8949,7 @@ fn test_enrollment_succeeds_below_platform_cap() {
 #[test]
 #[should_panic(expected = "platform has reached maximum total enrollment capacity")]
 fn test_enrollment_blocked_at_platform_cap() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set platform cap to 1 enrollment
@@ -8980,7 +8980,7 @@ fn test_enrollment_blocked_at_platform_cap() {
 
 #[test]
 fn test_platform_counter_decrements_on_completion() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_platform_enrollment_cap(&admin, &Some(2));
@@ -9024,7 +9024,7 @@ fn test_platform_counter_decrements_on_completion() {
 
 #[test]
 fn test_platform_counter_decrements_on_refund() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_platform_enrollment_cap(&admin, &Some(2));
@@ -9170,7 +9170,7 @@ fn test_stress_total_active_enrollments_sequential() {
 #[test]
 #[should_panic(expected = "cannot mark completion for archived course")]
 fn test_mark_completed_on_archived_course_rejected() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -9217,7 +9217,7 @@ fn test_mark_completed_on_archived_course_rejected() {
 #[test]
 #[should_panic(expected = "cannot mark completion for archived course")]
 fn test_mark_completed_rejects_archived_course_even_with_active_enrollment() {
-    let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -9259,7 +9259,7 @@ fn test_mark_completed_rejects_archived_course_even_with_active_enrollment() {
 
 #[test]
 fn test_mark_completed_succeeds_on_paused_course() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
@@ -10850,7 +10850,7 @@ fn test_enrollment_rejected_event_emitted_for_paused_course() {
 
 #[test]
 fn test_enrollment_rejected_event_emitted_for_pending_course() {
-    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -10963,10 +10963,7 @@ fn test_register_course_rejects_null_byte_in_id() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with embedded null byte
-    let course_id_with_null = String::from_bytes(
-        &env,
-        &[b'C', b'O', b'U', b'R', b'S', b'E', b'\0', b'-', b'1'],
-    );
+    let course_id_with_null = String::from_bytes(&env, b"COURSE\0-1");
     client.register_course(
         &instructor,
         &course_id_with_null,
@@ -10986,10 +10983,7 @@ fn test_register_course_rejects_control_characters_in_id() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with various control characters (newline, tab, etc.)
-    let course_id_with_control = String::from_bytes(
-        &env,
-        &[b'C', b'O', b'U', b'R', b'\n', b'S', b'E', b'\t', b'1'],
-    );
+    let course_id_with_control = String::from_bytes(&env, b"COUR\nSE\t1");
     client.register_course(
         &instructor,
         &course_id_with_control,
@@ -11046,7 +11040,7 @@ fn test_register_course_accepts_printable_ascii() {
 }
 
 #[test]
-fn test_register_course_accepts_unicode_above_0x7E() {
+fn test_register_course_accepts_unicode_above_0x7_e() {
     // Course IDs with characters above printable ASCII range (> 0x7E) are also rejected
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
@@ -11311,7 +11305,7 @@ fn test_approve_course_init_ledger_stored_correctly() {
 
     let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
-    let token_id = env
+    let _token_id = env
         .register_stellar_asset_contract_v2(token_admin)
         .address();
 
@@ -12778,7 +12772,7 @@ fn test_circuit_breaker_course_can_be_unpaused_by_instructor() {
 #[test]
 #[should_panic(expected = "content_hash cannot be all zero bytes")]
 fn test_register_course_rejects_zero_content_hash() {
-    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
@@ -12795,7 +12789,7 @@ fn test_register_course_rejects_zero_content_hash() {
 
 #[test]
 fn test_register_course_accepts_non_zero_content_hash() {
-    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let non_zero_hash = BytesN::from_array(&env, &[1u8; 32]);
@@ -12836,7 +12830,7 @@ fn test_withdraw_tokens_requires_both_admins() {
 #[test]
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_withdraw_tokens_rejects_single_admin() {
-    let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let destination = Address::generate(&env);
@@ -15580,7 +15574,7 @@ fn test_issue246_blocked_student_cannot_request_refund() {
 
 #[test]
 fn test_issue246_process_refund_reverses_splits() {
-    let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
+    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
@@ -16132,7 +16126,7 @@ fn test_issue244_batch_enroll_with_missing_course_aborts() {
 #[test]
 #[should_panic(expected = "batch size 51 exceeds maximum allowed 50")]
 fn test_issue244_batch_enroll_too_large() {
-    let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
+    let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);

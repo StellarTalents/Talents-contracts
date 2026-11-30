@@ -31,7 +31,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
-      - run: cargo clippy --all-targets --all-features -- -D warnings
+      # Public Soroban ABI calls and their generated clients must retain their
+      # documented positional arguments. Key-budget tests also intentionally
+      # assert compile-time variant counts. Keep all other targets/lints strict.
+      - run: cargo clippy --all-targets --all-features -- -D warnings -A clippy::too_many_arguments -A clippy::assertions_on_constants
 
   fmt:
     name: Format Check
@@ -152,18 +155,17 @@ jobs:
       - name: Install wasm32 target
         run: rustup target add wasm32v1-none
       - name: Build WASM contracts
-        run: make build
+        run: cargo build --package stellartalents --release --target wasm32v1-none
       - name: Check optimized WASM size
         run: |
-          for wasm in target/wasm32v1-none/release/*.wasm; do
-            size=$(stat -f%z "$wasm" 2>/dev/null || stat -c%s "$wasm" 2>/dev/null)
-            name=$(basename "$wasm")
-            echo "$name: $size bytes"
-            if [ "$size" -gt 262144 ]; then
-              echo "ERROR: $name exceeds 256 KiB limit"
-              exit 1
-            fi
-          done
+          wasm=target/wasm32v1-none/release/stellartalents.wasm
+          test -f "$wasm"
+          size=$(stat -f%z "$wasm" 2>/dev/null || stat -c%s "$wasm")
+          echo "stellartalents.wasm: $size bytes"
+          if [ "$size" -gt 262144 ]; then
+            echo "ERROR: stellartalents.wasm exceeds 256 KiB limit"
+            exit 1
+          fi
 
   audit:
     name: Dependency Audit

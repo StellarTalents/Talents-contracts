@@ -78,7 +78,7 @@ fn enroll_with(price: i128, token_fee_bps: u32, course_fee_pct: u32) -> Enrolled
     let course_fee_pct = if course_fee_pct == 0 {
         0
     } else {
-        course_fee_pct.max((token_fee_bps + 99) / 100)
+        course_fee_pct.max(token_fee_bps.div_ceil(100))
     };
     let course_id = String::from_str(&env, "PROP-COURSE");
     client.register_course(

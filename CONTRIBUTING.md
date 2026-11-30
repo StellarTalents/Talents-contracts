@@ -195,3 +195,16 @@ CI runs `cargo audit` against `Cargo.lock` on every push and pull request.
   and the date it should next be reviewed.
 - Ignored advisories are reviewed when the dependency is upgraded and at least
   once per release. Remove the entry as soon as a fix is available.
+
+Current exceptions, reviewed by 2027-03-01:
+
+- `RUSTSEC-2026-0387` affects `crypto-bigint` 0.5.x, which is pinned by the
+  host-side Soroban SDK 22 dependency chain through `elliptic-curve` 0.13.
+  The fixed 0.7.6 line is not semver-compatible with that chain, and this host
+  dependency is not part of the deployed wasm artifact. Reassess when upgrading
+  Soroban SDK or its host dependencies.
+- `RUSTSEC-2026-0620` affects AVX-512 scalar multiplication in
+  `curve25519-dalek` 4.1.3, which is transitive through Soroban SDK 22 host/test
+  support. That backend requires nightly for 4.1.3; the project builds and tests
+  with stable Rust. Reassess when the SDK dependency is upgraded or nightly is
+  introduced.

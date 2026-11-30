@@ -1171,7 +1171,7 @@ impl StellarTalentsContract {
         // precision — reject values so small or so large that they signal
         // the price was entered in the wrong unit.
         if price != 0
-            && (price < Self::MIN_COURSE_PRICE_STROOPS || price > Self::MAX_COURSE_PRICE_STROOPS)
+            && !(Self::MIN_COURSE_PRICE_STROOPS..=Self::MAX_COURSE_PRICE_STROOPS).contains(&price)
         {
             panic!("price is outside the expected USDC precision range (0 for free, or 0.01-100000 USDC in stroops)");
         }
@@ -1237,7 +1237,7 @@ impl StellarTalentsContract {
             // Snapshot of the live token rate, rounded up to whole percent.
             // Informational only — with no override, enrollment always
             // follows the live FeeConfig(token) / DefaultFee.
-            (token_fee_bps + 99) / 100
+            token_fee_bps.div_ceil(100)
         } else {
             if platform_fee_pct > 100 {
                 panic!("fee percentage cannot exceed 100");
@@ -1395,11 +1395,7 @@ impl StellarTalentsContract {
                 .instance()
                 .get::<DataKey, u32>(&DataKey::MinReviewDelay)
                 .unwrap_or(0);
-            let elapsed = env
-                .ledger()
-                .sequence()
-                .checked_sub(init_ledger)
-                .unwrap_or(0);
+            let elapsed = env.ledger().sequence().saturating_sub(init_ledger);
             if elapsed < min_delay {
                 panic!("governance window has not elapsed");
             }
@@ -1417,8 +1413,7 @@ impl StellarTalentsContract {
         let elapsed = env
             .ledger()
             .sequence()
-            .checked_sub(course.created_at_ledger)
-            .unwrap_or(0);
+            .saturating_sub(course.created_at_ledger);
 
         if elapsed < delay {
             panic!("course review period has not elapsed");
@@ -1964,8 +1959,8 @@ impl StellarTalentsContract {
                 panic!("price cannot be negative");
             }
             if price != 0
-                && (price < Self::MIN_COURSE_PRICE_STROOPS
-                    || price > Self::MAX_COURSE_PRICE_STROOPS)
+                && !(Self::MIN_COURSE_PRICE_STROOPS..=Self::MAX_COURSE_PRICE_STROOPS)
+                    .contains(&price)
             {
                 panic!("price is outside the expected USDC precision range (0 for free, or 0.01-100000 USDC in stroops)");
             }
@@ -2707,7 +2702,7 @@ impl StellarTalentsContract {
                 token_client.transfer(&env.current_contract_address(), &treasury, &platform_amount);
                 env.events().publish(
                     (
-                        Symbol::new(&env, "platform_fee_transferred"),
+                        Symbol::new(env, "platform_fee_transferred"),
                         course_id.clone(),
                     ),
                     (treasury.clone(), platform_amount, env.ledger().sequence()),
@@ -2724,7 +2719,7 @@ impl StellarTalentsContract {
                 );
                 env.events().publish(
                     (
-                        Symbol::new(&env, "instructor_payment_transferred"),
+                        Symbol::new(env, "instructor_payment_transferred"),
                         course_id.clone(),
                     ),
                     (
@@ -2769,7 +2764,7 @@ impl StellarTalentsContract {
             Self::extend_persistent_ttl(env, &DataKey::Course(course_id.clone()));
             env.events().publish(
                 (
-                    Symbol::new(&env, "course_circuit_breaker_tripped"),
+                    Symbol::new(env, "course_circuit_breaker_tripped"),
                     course_id.clone(),
                 ),
                 (
@@ -2781,7 +2776,7 @@ impl StellarTalentsContract {
         }
 
         // Record enrollment
-        let enrollment_ref = Self::generate_enrollment_ref(&env, &student, &course_id);
+        let enrollment_ref = Self::generate_enrollment_ref(env, student, course_id);
         let enrollment = Enrollment {
             student: student.clone(),
             course_id: course_id.clone(),
@@ -2976,7 +2971,7 @@ impl StellarTalentsContract {
             0
         };
 
-        let enrollment_ref = Self::generate_enrollment_ref(&env, &student, &course_id);
+        let enrollment_ref = Self::generate_enrollment_ref(env, student, course_id);
         let enrollment = Enrollment {
             student: student.clone(),
             course_id: course_id.clone(),
@@ -3372,7 +3367,7 @@ impl StellarTalentsContract {
         // Supplying evidence waives the student co-signature, so the evidence
         // must be real — an empty string would bypass it with no evidence.
         match &evidence_hash {
-            Some(hash) if hash.len() == 0 => panic!("evidence_hash cannot be empty"),
+            Some(hash) if hash.is_empty() => panic!("evidence_hash cannot be empty"),
             Some(_) => {}
             None => student.require_auth(),
         }
@@ -3399,8 +3394,7 @@ impl StellarTalentsContract {
         let elapsed = env
             .ledger()
             .sequence()
-            .checked_sub(enrollment.enrolled_at_ledger)
-            .unwrap_or(0);
+            .saturating_sub(enrollment.enrolled_at_ledger);
         if elapsed < course.min_completion_ledgers {
             panic!("minimum enrollment duration has not elapsed");
         }
@@ -3415,10 +3409,7 @@ impl StellarTalentsContract {
 
         // Check enrollment expiry — expired enrollments cannot be completed
         if let Some(expiry_ledgers) = course.enrollment_expiry_ledgers {
-            let expiry_at = enrollment
-                .enrolled_at_ledger
-                .checked_add(expiry_ledgers)
-                .unwrap_or(u32::MAX);
+            let expiry_at = enrollment.enrolled_at_ledger.saturating_add(expiry_ledgers);
             if env.ledger().sequence() >= expiry_at {
                 panic!("enrollment has expired");
             }
@@ -3514,7 +3505,7 @@ impl StellarTalentsContract {
             .instance()
             .extend_ttl(Self::INSTANCE_TTL_THRESHOLD, Self::INSTANCE_TTL_EXTEND_TO);
 
-        if certificate_id.len() == 0 {
+        if certificate_id.is_empty() {
             panic!("certificate_id cannot be empty");
         }
         if certificate_id.len() > Self::MAX_COURSE_ID_LEN {
@@ -3523,7 +3514,7 @@ impl StellarTalentsContract {
         if course_title.len() > Self::MAX_COURSE_TITLE_LEN {
             panic!("course_title exceeds maximum length");
         }
-        if enrollment_reference.len() == 0 {
+        if enrollment_reference.is_empty() {
             panic!("enrollment_reference cannot be empty");
         }
         if enrollment_reference.len() > Self::MAX_COURSE_ID_LEN {
@@ -4727,8 +4718,7 @@ impl StellarTalentsContract {
         let elapsed = env
             .ledger()
             .sequence()
-            .checked_sub(enrollment.enrolled_at_ledger)
-            .unwrap_or(0);
+            .saturating_sub(enrollment.enrolled_at_ledger);
 
         if elapsed > refund_window {
             panic!("refund window has expired");
@@ -5419,10 +5409,7 @@ impl StellarTalentsContract {
             // Not yet completed — check if the enrollment window has expired
             if let Some(course) = Self::get_course_internal(&env, &course_id) {
                 if let Some(expiry_ledgers) = course.enrollment_expiry_ledgers {
-                    let expiry_at = enrollment
-                        .enrolled_at_ledger
-                        .checked_add(expiry_ledgers)
-                        .unwrap_or(u32::MAX);
+                    let expiry_at = enrollment.enrolled_at_ledger.saturating_add(expiry_ledgers);
                     if env.ledger().sequence() >= expiry_at {
                         return Some(false); // Expired — treat as inactive
                     }
@@ -5733,9 +5720,7 @@ impl StellarTalentsContract {
         // Reverse in place
         let mut i = 0;
         while i < len / 2 {
-            let tmp = digits[i];
-            digits[i] = digits[len - 1 - i];
-            digits[len - 1 - i] = tmp;
+            digits.swap(i, len - 1 - i);
             i += 1;
         }
         String::from_bytes(env, &digits[..len])
@@ -6689,7 +6674,7 @@ impl StellarTalentsContract {
         student.require_auth();
 
         let waitlist_key = DataKey::CourseWaitlist(course_id.clone());
-        let mut waitlist: Vec<Address> = env
+        let waitlist: Vec<Address> = env
             .storage()
             .persistent()
             .get(&waitlist_key)
@@ -6715,7 +6700,7 @@ impl StellarTalentsContract {
             }
         }
 
-        if new_waitlist.len() > 0 {
+        if !new_waitlist.is_empty() {
             env.storage().persistent().set(&waitlist_key, &new_waitlist);
             Self::extend_persistent_ttl(&env, &waitlist_key);
         } else {
@@ -6746,8 +6731,8 @@ impl StellarTalentsContract {
         let waitlist_key = DataKey::CourseWaitlist(course_id.clone());
         let waitlist: Option<Vec<Address>> = env.storage().persistent().get(&waitlist_key);
 
-        if let Some(mut list) = waitlist {
-            if list.len() > 0 {
+        if let Some(list) = waitlist {
+            if !list.is_empty() {
                 let next_student = list.get(0).unwrap();
 
                 // Remove from waitlist
@@ -6756,7 +6741,7 @@ impl StellarTalentsContract {
                     new_waitlist.push_back(list.get(i).unwrap());
                 }
 
-                if new_waitlist.len() > 0 {
+                if !new_waitlist.is_empty() {
                     env.storage().persistent().set(&waitlist_key, &new_waitlist);
                     Self::extend_persistent_ttl(env, &waitlist_key);
                 } else {
