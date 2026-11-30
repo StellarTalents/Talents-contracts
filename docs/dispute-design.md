@@ -2,7 +2,7 @@
 
 This document captures the rationale behind the arbitration/dispute data model
 (`ArbitrationCase`, `DisputeStatus`, and `DataKey`). It replaces the stray
-root-level file `SorobanLard dispute struct and datakey`, which was an accidental
+root-level file `StellarTalents dispute struct and datakey`, which was an accidental
 copy of `Cargo.toml` rather than actual design notes.
 
 ## `ArbitrationCase`

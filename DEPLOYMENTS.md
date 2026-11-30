@@ -1,6 +1,6 @@
 # Deployments
 
-This file records the SorobanLard contract deployments for each environment so
+This file records the StellarTalents contract deployments for each environment so
 that the backend and frontend repos can point at a known, verified contract ID
 instead of passing addresses around informally.
 

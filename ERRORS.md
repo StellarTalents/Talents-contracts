@@ -1,6 +1,6 @@
 # Error & Panic Message Contract
 
-This document is the canonical reference for how the SorobanLard contract's
+This document is the canonical reference for how the StellarTalents contract's
 failure conditions map to end-user-facing meaning and to the API error
 responses returned by the NestJS backend. Whenever a new panic condition or
 `panic!`/`panic_with_error!` message is added to the contract, add a row here

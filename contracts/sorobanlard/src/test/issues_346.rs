@@ -19,7 +19,7 @@ const ARB_FEE: i128 = 5_000_000;
 #[test]
 fn test_346_arbitration_case_key_round_trips() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-A", ARB_FEE);
     let course_id = String::from_str(&env, "COURSE-346-A");
@@ -43,7 +43,7 @@ fn test_346_arbitration_case_key_round_trips() {
 #[test]
 fn test_346_both_halves_of_the_key_select_the_case() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let one = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-B", ARB_FEE);
     let b = String::from_str(&env, "COURSE-346-B");
@@ -74,7 +74,7 @@ fn test_346_both_halves_of_the_key_select_the_case() {
 #[test]
 fn test_346_two_cases_coexist_under_their_own_keys() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let one = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-D", ARB_FEE);
     let d = String::from_str(&env, "COURSE-346-D");
@@ -102,7 +102,7 @@ fn test_346_two_cases_coexist_under_their_own_keys() {
 #[test]
 fn test_346_an_unopened_case_reads_as_none() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-E", ARB_FEE);
     let course_id = String::from_str(&env, "COURSE-346-E");

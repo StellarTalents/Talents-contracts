@@ -1,4 +1,4 @@
-# SorobanLard Contract — Makefile
+# StellarTalents Contract — Makefile
 #
 # Deployment runbook: after running `make deploy-testnet`, record the resulting
 # contract ID, deployed Wasm hash, and deployment date in DEPLOYMENTS.md at the

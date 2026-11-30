@@ -1,6 +1,6 @@
 # Upgrade Runbook: Testnet Rehearsal Before Mainnet
 
-Every mainnet upgrade of the SorobanLard contract must first be exercised on
+Every mainnet upgrade of the StellarTalents contract must first be exercised on
 testnet with the **same Wasm hash** that will go to mainnet. Only after the
 rehearsal passes may the upgrade be proposed on mainnet.
 

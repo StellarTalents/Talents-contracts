@@ -24,7 +24,7 @@ fn setup() -> (Env, Address, Address, Address, Address, Address, Address) {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
 
     // Deploy mock USDC token
     let token_admin = Address::generate(&env);
@@ -43,7 +43,7 @@ fn setup() -> (Env, Address, Address, Address, Address, Address, Address) {
     token_client.mint(&student, &100_000_000_000);
 
     // Init contract
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
     ); // 20% fee, 50 courses max, 1000-ledger refund window, 17280-ledger revocation challenge period
@@ -62,7 +62,7 @@ fn setup() -> (Env, Address, Address, Address, Address, Address, Address) {
 
 fn register_and_approve_course(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -92,7 +92,7 @@ fn register_and_approve_course(
 /// and is used by issue_certificate to look up the enrollment.
 fn get_enrollment_ref(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     student: &Address,
     course_id: &str,
 ) -> String {
@@ -106,7 +106,7 @@ fn get_enrollment_ref(
 fn count_events_with_symbol(env: &Env, contract_id: &Address, symbol_name: &str) -> u32 {
     let mut count = 0u32;
     for (contract, topics, _data) in env.events().all().iter() {
-        if contract != contract_id {
+        if contract != *contract_id {
             continue;
         }
         let sym: Symbol = topics.get(0).unwrap().try_into_val(env).unwrap();
@@ -124,7 +124,7 @@ fn count_events_with_symbol(env: &Env, contract_id: &Address, symbol_name: &str)
 #[test]
 fn test_init_success() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Platform fee should be 20%
     assert_eq!(client.get_platform_fee(&admin), 20);
@@ -135,8 +135,8 @@ fn test_init_success() {
 fn test_init_panics_when_admin_equals_treasury() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
@@ -151,8 +151,8 @@ fn test_init_panics_when_admin_equals_treasury() {
 fn test_init_panics_when_admin_equals_secondary_admin() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
     let treasury = Address::generate(&env);
@@ -167,8 +167,8 @@ fn test_init_panics_when_admin_equals_secondary_admin() {
 fn test_init_panics_when_secondary_admin_equals_treasury() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
@@ -181,7 +181,7 @@ fn test_init_panics_when_secondary_admin_equals_treasury() {
 #[test]
 fn test_admin_instance_ttl_extended_on_admin_ops() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     env.ledger().with_mut(|l| {
         l.sequence_number += 50_000;
@@ -200,7 +200,7 @@ fn test_admin_instance_ttl_extended_on_admin_ops() {
 #[test]
 fn test_treasury_instance_ttl_extended_on_transfer_admin() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
 
@@ -225,7 +225,7 @@ fn test_treasury_instance_ttl_extended_on_transfer_admin() {
 #[test]
 fn test_register_course_success() {
     let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-TAILORING-001");
     client.register_course(
@@ -249,7 +249,7 @@ fn test_register_course_success() {
 #[test]
 fn test_register_course_custom_fee() {
     let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -271,7 +271,7 @@ fn test_register_course_custom_fee() {
 #[test]
 fn test_get_course_returns_none_for_nonexistent_id() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let missing_id = String::from_str(&env, "COURSE-NOT-FOUND");
     assert!(client.get_course(&missing_id).is_none());
@@ -281,7 +281,7 @@ fn test_get_course_returns_none_for_nonexistent_id() {
 #[should_panic(expected = "course already registered")]
 fn test_register_duplicate_course() {
     let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-DUP");
     client.register_course(
@@ -313,7 +313,7 @@ fn test_register_duplicate_course() {
 /// Register a course with an explicit `platform_fee_pct` and approve it.
 fn register_course_with_fee(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -340,7 +340,7 @@ fn register_course_with_fee(
 #[test]
 fn test_enrollment_uses_per_course_fee_override() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
 
@@ -371,7 +371,7 @@ fn test_enrollment_uses_per_course_fee_override() {
 #[test]
 fn test_enrollment_uses_global_default_fee_without_override() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
 
@@ -397,7 +397,7 @@ fn test_enrollment_uses_global_default_fee_without_override() {
 #[test]
 fn test_global_default_fee_change_does_not_affect_course_override() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
 
@@ -430,7 +430,7 @@ fn test_global_default_fee_change_does_not_affect_course_override() {
 #[test]
 fn test_approve_course_success() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-BAKING-001");
     client.register_course(
@@ -453,7 +453,7 @@ fn test_approve_course_success() {
 #[should_panic(expected = "unauthorized: approve_course")]
 fn test_approve_course_unauthorized() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-HAIR-001");
     client.register_course(
@@ -477,7 +477,7 @@ fn test_approve_course_unauthorized() {
 #[should_panic(expected = "course is not pending approval")]
 fn test_approve_already_active_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-NAILS-001");
     client.register_course(
@@ -498,7 +498,7 @@ fn test_approve_already_active_course() {
 #[should_panic(expected = "course review period has not elapsed")]
 fn test_approve_course_blocked_before_min_review_delay_elapses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Require a review delay of 100 ledgers between course registration
     // and approval.
@@ -527,7 +527,7 @@ fn test_approve_course_blocked_before_min_review_delay_elapses() {
 #[test]
 fn test_approve_course_succeeds_after_min_review_delay_elapses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_min_review_delay(&admin, &100u32);
 
@@ -560,7 +560,7 @@ fn test_approve_course_succeeds_after_min_review_delay_elapses() {
 #[test]
 fn test_enroll_success_with_payment_split() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -620,7 +620,7 @@ fn test_enroll_success_with_payment_split() {
 #[test]
 fn test_enroll_zero_platform_fee_routes_full_price_to_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     // Zero platform fee for this token
@@ -664,7 +664,7 @@ fn test_enroll_zero_platform_fee_routes_full_price_to_instructor() {
 #[test]
 fn test_enroll_zero_platform_fee_treasury_receives_zero() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     client.set_fee_config(&admin, &token_id, &0u32);
@@ -698,7 +698,7 @@ fn test_enroll_zero_platform_fee_treasury_receives_zero() {
 #[should_panic(expected = "enrollment has not started for this course")]
 fn test_enroll_rejects_before_enrollment_start_ledger() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -723,7 +723,7 @@ fn test_enroll_rejects_before_enrollment_start_ledger() {
 #[test]
 fn test_enroll_succeeds_at_enrollment_start_ledger() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -758,7 +758,7 @@ fn test_enroll_succeeds_at_enrollment_start_ledger() {
 #[test]
 fn test_enroll_succeeds_when_instructor_is_contract_address() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
     let instructor_contract = env.register(NonReceivableInstructorContract, ());
     let instructor = instructor_contract.clone();
@@ -796,7 +796,7 @@ fn test_enroll_succeeds_when_instructor_is_contract_address() {
 #[test]
 fn test_enroll_uses_registered_course_fee_when_default_fee_changes() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -841,7 +841,7 @@ fn test_enroll_uses_registered_course_fee_when_default_fee_changes() {
 #[test]
 fn test_enroll_fee_honors_registered_override_as_floor() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -890,7 +890,7 @@ fn test_enroll_fee_honors_registered_override_as_floor() {
 #[test]
 fn test_enroll_zero_price_free_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
 
@@ -928,7 +928,7 @@ fn test_enroll_zero_price_free_course() {
 #[should_panic(expected = "overflow computing platform fee")]
 fn test_enroll_fee_overflow() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Choose a price large enough that price * 100 would overflow i128.
     // register_course now enforces a sane price range, so we register with
@@ -975,7 +975,7 @@ fn test_enroll_fee_overflow() {
 #[should_panic(expected = "already enrolled in this course")]
 fn test_enroll_duplicate() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -999,7 +999,7 @@ fn test_enroll_duplicate() {
 #[should_panic(expected = "admin cannot enroll in courses")]
 fn test_enroll_admin_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     token::StellarAssetClient::new(&env, &token_id).mint(&admin, &100_000_000_000);
 
@@ -1020,7 +1020,7 @@ fn test_enroll_admin_rejected() {
 #[test]
 fn test_enrollment_receipt_event_emitted_with_payment_breakdown() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1096,7 +1096,7 @@ fn test_enrollment_receipt_event_emitted_with_payment_breakdown() {
 #[test]
 fn test_enroll_emits_student_enrolled_event_with_correct_fields() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1156,7 +1156,7 @@ fn test_enroll_emits_student_enrolled_event_with_correct_fields() {
 #[test]
 fn test_enroll_when_already_enrolled_emits_no_event() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1197,7 +1197,7 @@ fn test_enroll_when_already_enrolled_emits_no_event() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_pending_course() {
     let (env, contract_id, token_id, _admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1221,7 +1221,7 @@ fn test_enroll_pending_course() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_rejected_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1251,7 +1251,7 @@ fn test_enroll_rejected_course() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_archived_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1283,7 +1283,7 @@ fn test_enroll_archived_course() {
 #[should_panic(expected = "cannot enroll in the same ledger the course was registered")]
 fn test_enroll_same_ledger_as_registration_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1311,7 +1311,7 @@ fn test_enroll_same_ledger_as_registration_rejected() {
 #[should_panic(expected = "instructor cannot enroll in own course")]
 fn test_instructor_self_enrollment_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Fund instructor so they could pay if the guard were missing
     token::StellarAssetClient::new(&env, &token_id).mint(&instructor, &100_000_000_000);
@@ -1333,7 +1333,7 @@ fn test_instructor_self_enrollment_rejected() {
 #[test]
 fn test_is_enrolled_check() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1358,7 +1358,7 @@ fn test_is_enrolled_check() {
 #[test]
 fn test_is_enrolled_admin_can_query_any_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -1392,7 +1392,7 @@ fn test_is_enrolled_admin_can_query_any_student() {
 #[test]
 fn test_is_enrolled_third_party_query_is_read_only() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let third_party = Address::generate(&env);
@@ -1428,7 +1428,7 @@ fn test_is_enrolled_third_party_query_is_read_only() {
 #[test]
 fn test_get_enrollment_returns_completed_true_after_mark_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1477,7 +1477,7 @@ fn test_get_enrollment_returns_completed_true_after_mark_completed() {
 #[test]
 fn test_get_enrollment_completed_at_ledger_set_after_mark_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1526,7 +1526,7 @@ fn test_get_enrollment_completed_at_ledger_set_after_mark_completed() {
 #[test]
 fn test_get_enrollment_completed_true_for_multiple_students() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-408-MULTI");
     register_and_approve_course(
@@ -1596,7 +1596,7 @@ fn test_get_enrollment_completed_true_for_multiple_students() {
 #[test]
 fn test_full_lifecycle_enroll_complete_certify() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1661,7 +1661,7 @@ fn test_full_lifecycle_enroll_complete_certify() {
 #[should_panic(expected = "enrollment not found")]
 fn test_mark_completed_panics_for_non_enrolled_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
 
@@ -1689,7 +1689,7 @@ fn test_mark_completed_panics_for_non_enrolled_student() {
 #[test]
 fn test_mark_completed_succeeds_for_enrolled_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1721,7 +1721,7 @@ fn test_mark_completed_succeeds_for_enrolled_student() {
 #[should_panic(expected = "student has not completed this course")]
 fn test_issue_certificate_panics_before_mark_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1755,7 +1755,7 @@ fn test_issue_certificate_panics_before_mark_completed() {
 #[test]
 fn test_issue_certificate_succeeds_after_mark_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1803,7 +1803,7 @@ fn test_issue_certificate_succeeds_after_mark_completed() {
 #[test]
 fn test_certificate_issued_event_contains_full_issuance_details() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1875,7 +1875,7 @@ fn test_certificate_issued_event_contains_full_issuance_details() {
 #[test]
 fn test_issue_certificate_emits_certificate_issued_event_with_correct_fields() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -1947,7 +1947,7 @@ fn test_issue_certificate_emits_certificate_issued_event_with_correct_fields() {
 #[test]
 fn test_issue_certificate_reissue_does_not_emit_duplicate_event() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2013,7 +2013,7 @@ fn test_issue_certificate_reissue_does_not_emit_duplicate_event() {
 #[should_panic(expected = "student has not completed this course")]
 fn test_certificate_requires_completion() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2047,7 +2047,7 @@ fn test_certificate_requires_completion() {
 #[should_panic(expected = "certificate ID already exists")]
 fn test_issue_certificate_panics_on_duplicate_certificate_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -2106,7 +2106,7 @@ fn test_issue_certificate_panics_on_duplicate_certificate_id() {
 #[test]
 fn test_issue_certificate_succeeds_with_unique_certificate_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2156,7 +2156,7 @@ fn test_issue_certificate_succeeds_with_unique_certificate_id() {
 #[test]
 fn test_revoke_certificate() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2219,7 +2219,7 @@ fn test_revoke_certificate() {
 #[test]
 fn test_verify_certificate_unknown_id_returns_false() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let unknown_id = String::from_str(&env, "CERT-DOES-NOT-EXIST");
     assert!(!client.verify_certificate(&unknown_id));
@@ -2228,7 +2228,7 @@ fn test_verify_certificate_unknown_id_returns_false() {
 #[test]
 fn test_verify_certificate_valid_non_revoked_returns_true() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2269,7 +2269,7 @@ fn test_verify_certificate_valid_non_revoked_returns_true() {
 #[test]
 fn test_verify_certificate_revoked_returns_false() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2325,7 +2325,7 @@ fn test_verify_certificate_revoked_returns_false() {
 #[test]
 fn test_event_certificate_revoked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2413,7 +2413,7 @@ fn test_event_certificate_revoked() {
 #[test]
 fn test_revoke_certificate_emits_certificate_revoked_event_with_correct_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2492,7 +2492,7 @@ fn test_revoke_certificate_emits_certificate_revoked_event_with_correct_id() {
 #[test]
 fn test_double_revoke_does_not_emit_second_event() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2553,7 +2553,7 @@ fn test_double_revoke_does_not_emit_second_event() {
 #[test]
 fn test_revoke_certificate_metadata_persisted() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2614,7 +2614,7 @@ fn test_revoke_certificate_metadata_persisted() {
 #[test]
 fn test_issue_certificate_with_instructor_signature() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2659,7 +2659,7 @@ fn test_issue_certificate_with_instructor_signature() {
 #[test]
 fn test_issue_certificate_without_instructor_signature() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -2707,7 +2707,7 @@ fn test_issue_certificate_without_instructor_signature() {
 #[test]
 fn test_pause_and_unpause_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-BAKING-001");
     register_and_approve_course(
@@ -2734,7 +2734,7 @@ fn test_pause_and_unpause_course() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_paused_course_panics() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
 
@@ -2762,7 +2762,7 @@ fn test_enroll_paused_course_panics() {
 #[test]
 fn test_unpause_course_restores_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
 
@@ -2795,7 +2795,7 @@ fn test_unpause_course_restores_enrollment() {
 #[should_panic(expected = "course is not active")]
 fn test_pause_course_double_pause_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-DOUBLE-PAUSE");
     register_and_approve_course(
@@ -2820,7 +2820,7 @@ fn test_pause_course_double_pause_rejected() {
 #[test]
 fn test_update_platform_fee() {
     let (env, contract_id, _, admin, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(client.get_platform_fee(&admin), 20);
     client.update_default_fee(&admin, &25u32);
@@ -2830,7 +2830,7 @@ fn test_update_platform_fee() {
 #[test]
 fn test_multiple_students_same_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -2863,7 +2863,7 @@ fn test_multiple_students_same_course() {
 #[test]
 fn test_instructor_total_earnings_across_courses() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -2918,7 +2918,7 @@ fn test_instructor_total_earnings_across_courses() {
 #[test]
 fn test_mark_completed_no_evidence_requires_student_auth() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -2956,7 +2956,7 @@ fn test_mark_completed_no_evidence_requires_student_auth() {
 #[test]
 fn test_mark_completed_with_evidence_does_not_require_student_auth() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -3001,7 +3001,7 @@ fn test_mark_completed_with_evidence_does_not_require_student_auth() {
 #[should_panic(expected = "enrollment course_id mismatch")]
 fn test_mark_completed_rejects_mismatched_enrollment_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
 
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -3043,7 +3043,7 @@ fn test_mark_completed_rejects_mismatched_enrollment_course_id() {
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_archive_course_blocked_by_active_enrollment() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -3066,7 +3066,7 @@ fn test_archive_course_blocked_by_active_enrollment() {
 #[test]
 fn test_archive_course_with_refunds() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
 
@@ -3132,7 +3132,7 @@ fn test_archive_course_with_refunds() {
 #[test]
 fn test_archive_course_incremental_refunds() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let mut students: std::vec::Vec<Address> = std::vec::Vec::new();
     for _ in 0..5 {
@@ -3193,7 +3193,7 @@ fn test_archive_course_incremental_refunds() {
 #[should_panic(expected = "exceeds maximum allowed")]
 fn test_archive_course_rejects_oversized_refund_list() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let price = 500_000_000;
     register_and_approve_course(
@@ -3210,7 +3210,7 @@ fn test_archive_course_rejects_oversized_refund_list() {
     client.pause_course(&admin, &course_id);
 
     let mut too_many = soroban_sdk::Vec::new(&env);
-    for _ in 0..(SorobanLardContract::MAX_STUDENTS_TO_REFUND + 1) {
+    for _ in 0..(StellarTalentsContract::MAX_STUDENTS_TO_REFUND + 1) {
         let s = Address::generate(&env);
         too_many.push_back(s);
     }
@@ -3223,7 +3223,7 @@ fn test_archive_course_rejects_oversized_refund_list() {
 #[should_panic]
 fn test_enroll_insufficient_funds_rollback() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
     let student = Address::generate(&env);
 
@@ -3253,7 +3253,7 @@ fn test_enroll_insufficient_funds_rollback() {
 #[test]
 fn test_treasury_update_delay() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
     let student_1 = Address::generate(&env);
     let student_2 = Address::generate(&env);
@@ -3300,7 +3300,7 @@ fn test_treasury_update_delay() {
 #[should_panic(expected = "new treasury address must differ from current treasury")]
 fn test_update_treasury_same_address_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Try to update treasury to the same address
     client.update_treasury(&admin, &sec_admin, &treasury);
@@ -3316,7 +3316,7 @@ fn test_update_treasury_rejects_single_admin_signing_twice() {
     // Passing the same admin address for both signer slots must be rejected —
     // a single admin cannot satisfy the two-signature requirement alone.
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_treasury = Address::generate(&env);
     client.update_treasury(&admin, &admin, &new_treasury);
@@ -3328,7 +3328,7 @@ fn test_update_treasury_rejects_non_admin_second_signer() {
     // The second signer must be the registered SecondaryAdmin — an arbitrary
     // address (even though it signs via mock_all_auths) must be rejected.
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let not_an_admin = Address::generate(&env);
     let new_treasury = Address::generate(&env);
@@ -3339,7 +3339,7 @@ fn test_update_treasury_rejects_non_admin_second_signer() {
 fn test_update_treasury_accepts_both_admin_signatures_either_order() {
     // Both valid orderings of (Admin, SecondaryAdmin) must be accepted.
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // (admin, sec_admin) order
     let new_treasury_1 = Address::generate(&env);
@@ -3363,7 +3363,7 @@ fn test_update_treasury_accepts_both_admin_signatures_either_order() {
 #[should_panic(expected = "course_id exceeds maximum length")]
 fn test_register_course_id_too_long() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let long_id = String::from_str(&env, &"A".repeat(257));
     client.register_course(
@@ -3381,7 +3381,7 @@ fn test_register_course_id_too_long() {
 #[test]
 fn test_register_course_id_at_max_length_succeeds() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let max_id = String::from_str(&env, &"A".repeat(256));
     client.register_course(
@@ -3402,7 +3402,7 @@ fn test_register_course_id_at_max_length_succeeds() {
 #[should_panic(expected = "course_title exceeds maximum length")]
 fn test_issue_certificate_title_too_long() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -3441,7 +3441,7 @@ fn test_issue_certificate_title_too_long() {
 #[should_panic(expected = "certificate_id exceeds maximum length")]
 fn test_issue_certificate_id_too_long() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -3484,7 +3484,7 @@ fn test_issue_certificate_id_too_long() {
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_archive_active_course_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -3505,7 +3505,7 @@ fn test_archive_active_course_rejected() {
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_archive_pending_course_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -3530,7 +3530,7 @@ fn test_archive_pending_course_rejected() {
 #[test]
 fn test_archive_paused_course_succeeds() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -3556,7 +3556,7 @@ fn test_archive_paused_course_succeeds() {
 #[should_panic(expected = "contract already initialized")]
 fn test_init_cannot_be_called_twice() {
     let (env, contract_id, _, admin, sec_admin, treasury, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Second init call must be rejected
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
@@ -3566,7 +3566,7 @@ fn test_init_cannot_be_called_twice() {
 #[test]
 fn test_init_second_call_preserves_first_init_state() {
     let (env, contract_id, _token_id, admin, sec_admin, treasury, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Snapshot state written by the first init call.
     let fee_before = client.get_platform_fee(&admin);
@@ -3614,7 +3614,7 @@ fn test_init_second_call_preserves_first_init_state() {
 #[should_panic(expected = "course token is not approved")]
 fn test_enroll_with_non_whitelisted_token_fails() {
     let (env, contract_id, _, admin, sec_admin, _, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Create a second token that has NOT been whitelisted
     let evil_token_admin = Address::generate(&env);
@@ -3647,7 +3647,7 @@ fn test_enroll_with_non_whitelisted_token_fails() {
 #[test]
 fn test_enroll_succeeds_after_token_removed_from_whitelist_is_re_added() {
     let (env, contract_id, token_id, admin, sec_admin, _, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -3678,7 +3678,7 @@ fn test_enroll_succeeds_after_token_removed_from_whitelist_is_re_added() {
 #[should_panic(expected = "certificate ID already exists")]
 fn test_certificate_id_collision_across_courses() {
     let (env, contract_id, token_id, admin, sec_admin, _, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -3753,7 +3753,7 @@ fn test_certificate_id_collision_across_courses() {
 #[test]
 fn test_two_step_admin_transfer_success() {
     let (env, contract_id, _, admin, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
 
@@ -3773,7 +3773,7 @@ fn test_two_step_admin_transfer_success() {
 #[should_panic(expected = "no pending admin")]
 fn test_accept_admin_without_proposal_fails() {
     let (env, contract_id, _, _, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     // No transfer_admin() called — must panic
@@ -3785,7 +3785,7 @@ fn test_accept_admin_without_proposal_fails() {
 #[should_panic(expected = "callers are not the pending admins")]
 fn test_accept_admin_wrong_address_fails() {
     let (env, contract_id, _, admin, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let wrong_addr = Address::generate(&env);
@@ -3802,7 +3802,7 @@ fn test_accept_admin_wrong_address_fails() {
 #[should_panic(expected = "unauthorized: update_default_fee")]
 fn test_old_admin_loses_access_after_transfer_completes() {
     let (env, contract_id, _, admin, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
 
@@ -3821,7 +3821,7 @@ fn test_old_admin_loses_access_after_transfer_completes() {
 #[test]
 fn test_old_admin_rejected_for_all_admin_only_functions_after_transfer() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set up a course + enrollment + certificate + refund request so every
     // admin-only function has something valid to operate on.
@@ -3984,7 +3984,7 @@ fn test_old_admin_rejected_for_all_admin_only_functions_after_transfer() {
 #[test]
 fn test_admin_transferred_event_emitted_once_with_full_schema() {
     let (env, contract_id, _, admin, sec_admin, _, _) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
@@ -4025,7 +4025,7 @@ fn test_get_enrollment_returns_none_after_ttl_expiry() {
     // removing the persistent storage key (the runtime does not expire entries
     // in tests), which produces the same observable effect as a natural expiry.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4070,7 +4070,7 @@ fn test_get_enrollment_returns_none_after_ttl_expiry() {
 #[test]
 fn test_enrollment_persists_after_long_ledger_advance() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4105,7 +4105,7 @@ fn test_enrollment_persists_after_long_ledger_advance() {
 #[test]
 fn test_enrollment_ttl_extended_on_write() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4145,7 +4145,7 @@ fn test_enrollment_ttl_extended_on_write() {
 #[test]
 fn test_batch_enroll_success() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -4194,7 +4194,7 @@ fn test_batch_enroll_success() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_batch_enroll_fails_on_invalid_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -4235,7 +4235,7 @@ fn test_batch_enroll_fails_on_invalid_course() {
 #[should_panic(expected = "duplicate course in batch")]
 fn test_batch_enroll_rejects_duplicates() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -4261,14 +4261,14 @@ fn test_batch_enroll_rejects_duplicates() {
 #[test]
 fn test_batch_enroll_large_unique_batch_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
 
     client.update_max_courses_limit(&admin, &100u32);
 
-    let batch_size = SorobanLardContract::MAX_BATCH_SIZE;
+    let batch_size = StellarTalentsContract::MAX_BATCH_SIZE;
     let mut course_ids = soroban_sdk::Vec::new(&env);
     for i in 0..batch_size {
         let course_id = format!("COURSE-BATCH-LINEAR-{}", i);
@@ -4296,14 +4296,14 @@ fn test_batch_enroll_large_unique_batch_succeeds() {
 #[should_panic(expected = "duplicate course in batch")]
 fn test_batch_enroll_rejects_duplicate_in_large_batch() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
 
     client.update_max_courses_limit(&admin, &100u32);
 
-    let unique_count = SorobanLardContract::MAX_BATCH_SIZE - 1;
+    let unique_count = StellarTalentsContract::MAX_BATCH_SIZE - 1;
     let mut course_ids = soroban_sdk::Vec::new(&env);
     for i in 0..unique_count {
         let course_id = format!("COURSE-BATCH-DUP-LARGE-{}", i);
@@ -4327,7 +4327,7 @@ fn test_batch_enroll_rejects_duplicate_in_large_batch() {
 #[test]
 fn test_batch_enroll_emits_event_for_each_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -4412,7 +4412,7 @@ fn test_batch_enroll_emits_event_for_each_enrollment() {
 #[should_panic(expected = "unauthorized: mark_completed")]
 fn test_mark_completed_unauthorized_includes_operation() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -4438,7 +4438,7 @@ fn test_mark_completed_unauthorized_includes_operation() {
 #[should_panic(expected = "unauthorized: pause_platform")]
 fn test_pause_platform_unauthorized_includes_operation() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Instructor tries to pause platform — should panic with operation name
     client.pause_platform(&instructor);
@@ -4448,7 +4448,7 @@ fn test_pause_platform_unauthorized_includes_operation() {
 #[should_panic(expected = "unauthorized: add_approved_token")]
 fn test_add_approved_token_unauthorized_includes_operation() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_token = Address::generate(&env);
 
@@ -4459,7 +4459,7 @@ fn test_add_approved_token_unauthorized_includes_operation() {
 #[test]
 fn test_add_approved_token_allows_enrollment_with_new_token() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Deploy a second, standard-conforming SAC token that is not yet approved.
     let new_token_admin = Address::generate(&env);
@@ -4491,7 +4491,7 @@ fn test_add_approved_token_allows_enrollment_with_new_token() {
 #[should_panic(expected = "course token is not approved")]
 fn test_remove_approved_token_blocks_new_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -4517,7 +4517,7 @@ fn test_remove_approved_token_blocks_new_enrollment() {
 #[should_panic(expected = "unauthorized: remove_approved_token")]
 fn test_remove_approved_token_unauthorized_includes_operation() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Instructor (not admin) tries to remove an approved token.
     client.remove_approved_token(&instructor, &token_id);
@@ -4527,7 +4527,7 @@ fn test_remove_approved_token_unauthorized_includes_operation() {
 #[should_panic(expected = "unauthorized: revoke_certificate")]
 fn test_revoke_certificate_unauthorized_includes_operation() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -4573,7 +4573,7 @@ fn test_revoke_certificate_unauthorized_includes_operation() {
 #[test]
 fn test_instructor_earnings_accumulate_and_withdraw() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -4608,7 +4608,7 @@ fn test_instructor_earnings_accumulate_and_withdraw() {
 #[test]
 fn test_multiple_enrollments_aggregate_earnings() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let price: i128 = 500_000_000;
     register_and_approve_course(
@@ -4640,7 +4640,7 @@ fn test_multiple_enrollments_aggregate_earnings() {
 #[should_panic(expected = "insufficient earnings balance")]
 fn test_unauthorized_instructor_withdraw_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4663,7 +4663,7 @@ fn test_unauthorized_instructor_withdraw_fails() {
 #[test]
 fn test_double_withdrawal_prevented() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -4691,7 +4691,7 @@ fn test_double_withdrawal_prevented() {
 #[test]
 fn test_zero_balance_withdrawal_is_safe() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(client.get_instructor_earnings(&instructor, &token_id), 0);
     client.withdraw_earnings(&instructor, &token_id, &0);
@@ -4702,7 +4702,7 @@ fn test_zero_balance_withdrawal_is_safe() {
 #[should_panic(expected = "instructor has reached the maximum number of course registrations")]
 fn test_registration_limit_enforced() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Default setup uses max=50, lower it to 2 for this test
     client.update_max_courses_limit(&admin, &2u32);
@@ -4745,7 +4745,7 @@ fn test_registration_limit_enforced() {
 #[test]
 fn test_admin_can_raise_limit() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Lower limit to 1
     client.update_max_courses_limit(&admin, &1u32);
@@ -4785,7 +4785,7 @@ fn test_admin_can_raise_limit() {
 #[test]
 fn test_different_instructors_have_independent_limits() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Lower limit to 1
     client.update_max_courses_limit(&admin, &1u32);
@@ -4823,7 +4823,7 @@ fn test_different_instructors_have_independent_limits() {
 #[test]
 fn test_get_max_courses_limit_returns_configured_value() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // setup() passes 50 as the max
     assert_eq!(client.get_max_courses_limit(), 50u32);
@@ -4835,7 +4835,7 @@ fn test_get_max_courses_limit_returns_configured_value() {
 #[test]
 fn test_course_count_increments_correctly() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(client.get_instructor_course_count(&instructor), 0u32);
 
@@ -4867,7 +4867,7 @@ fn test_course_count_increments_correctly() {
 #[test]
 fn test_verify_certificate_returns_true_for_valid_cert() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4909,7 +4909,7 @@ fn test_verify_certificate_returns_true_for_valid_cert() {
 #[test]
 fn test_verify_certificate_returns_false_for_revoked_cert() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -4968,7 +4968,7 @@ fn test_verify_certificate_returns_false_for_revoked_cert() {
 #[test]
 fn test_verify_certificate_returns_false_for_nonexistent_cert() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Certificate that was never issued must return false, not panic
     assert!(!client.verify_certificate(&String::from_str(&env, "CERT-DOES-NOT-EXIST")));
@@ -4977,7 +4977,7 @@ fn test_verify_certificate_returns_false_for_nonexistent_cert() {
 #[test]
 fn test_verify_certificate_false_does_not_mutate_state() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -5034,7 +5034,7 @@ fn test_verify_certificate_false_does_not_mutate_state() {
 #[test]
 fn test_enroll_at_capacity_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Register with max_capacity = 1
     client.register_course(
@@ -5068,7 +5068,7 @@ fn test_enroll_at_capacity_succeeds() {
 #[should_panic(expected = "course has reached maximum enrollment capacity")]
 fn test_enroll_beyond_capacity_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Register with max_capacity = 1
     client.register_course(
@@ -5099,7 +5099,7 @@ fn test_enroll_beyond_capacity_rejected() {
 #[test]
 fn test_enroll_unlimited_capacity() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Register with no capacity limit (None)
     client.register_course(
@@ -5135,7 +5135,7 @@ fn test_enroll_unlimited_capacity() {
 #[should_panic(expected = "course has reached maximum enrollment capacity")]
 fn test_batch_enroll_respects_capacity() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course A: unlimited
     client.register_course(
@@ -5188,7 +5188,7 @@ fn test_batch_enroll_respects_capacity() {
 #[should_panic(expected = "batch size")]
 fn test_batch_enroll_rejects_oversized_batch() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -5223,7 +5223,7 @@ fn test_batch_enroll_rejects_oversized_batch() {
 #[should_panic(expected = "total earned overflow")]
 fn test_enroll_total_earned_overflow() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -5254,7 +5254,7 @@ fn test_enroll_total_earned_overflow() {
 #[should_panic(expected = "has not elapsed")]
 fn test_course_approval_time_lock_premature_panics() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set minimum review delay to 10 ledgers
     client.update_min_review_delay(&admin, &10u32);
@@ -5278,7 +5278,7 @@ fn test_course_approval_time_lock_premature_panics() {
 #[test]
 fn test_course_approval_time_lock_success() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set minimum review delay to 10 ledgers
     client.update_min_review_delay(&admin, &10u32);
@@ -5310,7 +5310,7 @@ fn test_course_approval_time_lock_success() {
 #[should_panic]
 fn test_register_course_invalid_token() {
     let (env, contract_id, _, _, _, _, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let random_eoa = Address::generate(&env);
 
     client.register_course(
@@ -5331,7 +5331,7 @@ fn test_register_course_invalid_token() {
 #[test]
 fn test_get_enrollment_authorized_access() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -5368,7 +5368,7 @@ fn test_get_enrollment_authorized_access() {
 #[should_panic(expected = "unauthorized")]
 fn test_get_enrollment_unauthorized_access() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let random_user = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -5396,7 +5396,7 @@ fn test_get_enrollment_unauthorized_access() {
 #[test]
 fn test_archive_moves_record_and_get_course_returns_archive_during_cooldown() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -5445,7 +5445,7 @@ fn test_archive_moves_record_and_get_course_returns_archive_during_cooldown() {
     assert!(reregister.is_err(), "archived course ID must remain reserved");
 
     env.ledger().with_mut(|l| {
-        l.sequence_number = archived_at + SorobanLardContract::ARCHIVE_COOLDOWN_LEDGERS - 1;
+        l.sequence_number = archived_at + StellarTalentsContract::ARCHIVE_COOLDOWN_LEDGERS - 1;
     });
     let course_during_cooldown = client.get_course(&course_id).unwrap();
     assert_eq!(course_during_cooldown.id, course_id);
@@ -5467,7 +5467,7 @@ fn test_archive_moves_record_and_get_course_returns_archive_during_cooldown() {
 #[test]
 fn test_archived_course_id_remains_in_course_list() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -5532,7 +5532,7 @@ fn test_archived_course_id_remains_in_course_list() {
 #[test]
 fn test_get_course_returns_archived_record_after_archival() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-LIST-ARCHIVAL-002");
     register_and_approve_course(
@@ -5583,7 +5583,7 @@ fn test_get_course_returns_archived_record_after_archival() {
 #[test]
 fn test_list_courses_includes_archived_course_id() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-LIST-ARCHIVAL-003");
     register_and_approve_course(
@@ -5600,7 +5600,7 @@ fn test_list_courses_includes_archived_course_id() {
     client.archive_course(&admin, &sec_admin, &course_id, &None);
 
     // list_courses must still return the archived course_id.
-    let page = client.list_courses(&0u32, &SorobanLardContract::MAX_PAGE_SIZE);
+    let page = client.list_courses(&0u32, &StellarTalentsContract::MAX_PAGE_SIZE);
     let mut found = false;
     for id in page.iter() {
         if id == course_id {
@@ -5626,7 +5626,7 @@ fn test_list_courses_includes_archived_course_id() {
 #[should_panic(expected = "already marked as completed")]
 fn test_concurrent_completion() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -5665,7 +5665,7 @@ fn test_concurrent_completion() {
 #[should_panic(expected = "price is outside the expected USDC precision range")]
 fn test_register_course_price_too_low_rejected() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // 50 stroops — clearly a whole-dollar-unit mistake, not real stroops
     client.register_course(
@@ -5684,7 +5684,7 @@ fn test_register_course_price_too_low_rejected() {
 #[should_panic(expected = "price is outside the expected USDC precision range")]
 fn test_register_course_price_too_high_rejected() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Absurdly large — an extra few zeros beyond any sane course price
     client.register_course(
@@ -5702,7 +5702,7 @@ fn test_register_course_price_too_high_rejected() {
 #[test]
 fn test_register_course_price_zero_still_allowed() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-PRICE-FREE");
     client.register_course(
@@ -5723,7 +5723,7 @@ fn test_register_course_price_zero_still_allowed() {
 #[test]
 fn test_register_course_price_at_range_boundaries_succeeds() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let min_course_id = String::from_str(&env, "COURSE-PRICE-MIN");
     client.register_course(
@@ -5762,7 +5762,7 @@ fn test_register_course_price_at_range_boundaries_succeeds() {
 #[test]
 fn test_course_created_at_ledger_is_accurate() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Advance ledger
     env.ledger().with_mut(|l| {
@@ -5788,7 +5788,7 @@ fn test_course_created_at_ledger_is_accurate() {
 #[test]
 fn test_course_last_updated_ledger_tracks_modifications() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     env.ledger().with_mut(|l| {
         l.sequence_number = 12000;
@@ -5826,7 +5826,7 @@ fn test_course_last_updated_ledger_tracks_modifications() {
 #[test]
 fn test_course_certificate_id_collision_verification() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -5884,7 +5884,7 @@ fn test_course_certificate_id_collision_verification() {
 #[should_panic(expected = "proposed admin addresses are identical to current admin addresses")]
 fn test_transfer_admin_rejects_identical_addresses() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Proposing the exact current admin & secondary admin should panic
     client.transfer_admin(&admin, &sec_admin, &admin, &sec_admin);
@@ -5894,7 +5894,7 @@ fn test_transfer_admin_rejects_identical_addresses() {
 #[should_panic(expected = "admin and secondary_admin must be distinct addresses")]
 fn test_transfer_admin_rejects_same_new_admin_and_secondary() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     // Setting both admin and secondary admin to the same address should panic
@@ -5904,7 +5904,7 @@ fn test_transfer_admin_rejects_same_new_admin_and_secondary() {
 #[test]
 fn test_certificate_expiry_behavior() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -5954,7 +5954,7 @@ fn test_certificate_expiry_behavior() {
 #[test]
 fn test_freeze_instructor_lifecycle() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Assert initially not frozen
     assert!(!client.is_instructor_frozen(&instructor));
@@ -5971,7 +5971,7 @@ fn test_freeze_instructor_lifecycle() {
 #[test]
 fn test_student_blocklist_lifecycle() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
 
     assert!(!client.is_student_blocked(&student));
@@ -5987,7 +5987,7 @@ fn test_student_blocklist_lifecycle() {
 #[should_panic(expected = "student is blocked")]
 fn test_blocked_student_cannot_enroll() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
 
     register_and_approve_course(
@@ -6008,7 +6008,7 @@ fn test_blocked_student_cannot_enroll() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_cannot_register_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.freeze_instructor(&admin, &instructor);
 
@@ -6027,7 +6027,7 @@ fn test_frozen_instructor_cannot_register_course() {
 #[test]
 fn test_refund_lifecycle() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6075,7 +6075,7 @@ fn test_refund_lifecycle() {
 #[should_panic(expected = "refund window has expired")]
 fn test_refund_request_outside_window_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6106,7 +6106,7 @@ fn test_refund_request_outside_window_fails() {
 #[test]
 fn test_refund_rejection() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6137,7 +6137,7 @@ fn test_refund_rejection() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_enrollment_blocked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
 
@@ -6166,7 +6166,7 @@ fn test_frozen_instructor_enrollment_blocked() {
 #[test]
 fn test_has_completed_distinguishes_absent_enrollment_from_incomplete() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6199,7 +6199,7 @@ fn test_has_completed_distinguishes_absent_enrollment_from_incomplete() {
 #[test]
 fn test_re_enroll_after_completion_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -6252,7 +6252,7 @@ fn test_re_enroll_after_completion_succeeds() {
 #[test]
 fn test_re_enroll_archives_original_completion_and_certificate() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -6343,7 +6343,7 @@ fn last_event_val(env: &Env, contract_id: &Address, name: &str) -> Val {
 #[test]
 fn test_events_emitted_for_admin_operations() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6534,7 +6534,7 @@ fn test_re_enroll_after_approved_refund_fails() {
     // to re-enroll against — it must panic the same way a student with no
     // prior enrollment at all would.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -6566,7 +6566,7 @@ fn test_re_enroll_after_rejected_refund_still_requires_completion() {
     // "no prior enrollment" guard — proving the rejected-refund enrollment
     // was preserved rather than silently cleared.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -6605,7 +6605,7 @@ fn test_re_enroll_after_rejected_refund_still_requires_completion() {
 #[should_panic(expected = "no prior enrollment found for this course")]
 fn test_re_enroll_without_prior_enrollment_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     register_and_approve_course(
@@ -6627,7 +6627,7 @@ fn test_re_enroll_without_prior_enrollment_fails() {
 #[should_panic(expected = "current enrollment has not been completed yet")]
 fn test_re_enroll_before_completion_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -6651,7 +6651,7 @@ fn test_re_enroll_before_completion_fails() {
 #[test]
 fn test_re_enroll_multiple_times_accumulates_history() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -6709,7 +6709,7 @@ fn test_re_enroll_multiple_times_accumulates_history() {
 #[should_panic(expected = "unauthorized")]
 fn test_get_enrollment_history_unauthorized_access() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let random_user = Address::generate(&env);
@@ -6742,7 +6742,7 @@ fn test_get_enrollment_history_unauthorized_access() {
 #[test]
 fn test_multi_sig_admin_events_record_both_actors() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // transfer_admin (admin_proposed) — multi-sig proposal
     let new_admin = Address::generate(&env);
@@ -6808,7 +6808,7 @@ fn test_multi_sig_admin_events_record_both_actors() {
 #[test]
 fn test_process_refund_event_includes_admin() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6846,7 +6846,7 @@ fn test_process_refund_event_includes_admin() {
 #[test]
 fn test_approve_course_event_details() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -6884,7 +6884,7 @@ fn test_approve_course_event_details() {
 #[test]
 fn test_get_certificate_authorized_roles() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6937,7 +6937,7 @@ fn test_get_certificate_authorized_roles() {
 #[should_panic(expected = "unauthorized")]
 fn test_get_certificate_unauthorized_third_party_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -6994,7 +6994,7 @@ fn test_get_certificate_unauthorized_third_party_fails() {
 #[should_panic]
 fn test_certificate_student_b_without_enrollment_panics() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -7039,7 +7039,7 @@ fn test_certificate_student_b_without_enrollment_panics() {
 #[test]
 fn test_certificate_student_matches_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -7092,7 +7092,7 @@ fn test_certificate_student_matches_enrollment() {
 #[test]
 fn test_get_courses_by_instructor_accurate_after_registration_pause_and_archival() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // A second instructor's courses must not leak into the first instructor's list.
     let other_instructor = Address::generate(&env);
@@ -7168,7 +7168,7 @@ fn test_get_courses_by_instructor_accurate_after_registration_pause_and_archival
 #[test]
 fn test_get_courses_by_instructor_empty_for_unknown_instructor() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let unknown = Address::generate(&env);
     let list = client.get_courses_by_instructor(&unknown);
@@ -7183,7 +7183,7 @@ fn test_get_courses_by_instructor_empty_for_unknown_instructor() {
 #[should_panic(expected = "minimum enrollment duration has not elapsed")]
 fn test_mark_completed_before_min_duration_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_min_completion_ledgers(&admin, &50u32);
 
@@ -7216,7 +7216,7 @@ fn test_mark_completed_before_min_duration_fails() {
 #[test]
 fn test_mark_completed_after_min_duration_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_min_completion_ledgers(&admin, &50u32);
 
@@ -7255,7 +7255,7 @@ fn test_mark_completed_default_zero_delay_allows_immediate_completion() {
     // No update_min_completion_ledgers() call — default is 0, matching
     // today's behavior for courses registered before this feature existed.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -7290,7 +7290,7 @@ fn test_mark_completed_default_zero_delay_allows_immediate_completion() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_enroll_rejected_for_just_paused_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -7322,7 +7322,7 @@ fn test_enroll_rejected_for_just_paused_course() {
 #[should_panic(expected = "certificate_id cannot be empty")]
 fn test_issue_certificate_empty_id_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7365,7 +7365,7 @@ fn test_issue_certificate_empty_id_rejected() {
 #[should_panic(expected = "certificate is already revoked")]
 fn test_revoke_certificate_double_revocation_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7417,7 +7417,7 @@ fn test_revoke_certificate_double_revocation_rejected() {
 #[test]
 fn test_revoke_certificate_metadata_unchanged_after_rejected_double_revoke() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7481,7 +7481,7 @@ fn test_revoke_certificate_metadata_unchanged_after_rejected_double_revoke() {
 #[should_panic(expected = "certificate ID already exists")]
 fn test_revoke_certificate_id_cannot_be_reused_to_unrevoke() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -7559,7 +7559,7 @@ fn test_revoke_certificate_id_cannot_be_reused_to_unrevoke() {
 #[should_panic(expected = "proposed admin addresses are identical to current admin addresses")]
 fn test_transfer_admin_same_address_rejected() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Attempt to transfer admin to the exact same pair — must panic
     client.transfer_admin(&admin, &sec_admin, &admin, &sec_admin);
@@ -7571,7 +7571,7 @@ fn test_transfer_admin_same_address_rejected() {
 #[should_panic(expected = "enrollment has expired")]
 fn test_mark_completed_panics_when_enrollment_expired() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7611,7 +7611,7 @@ fn test_mark_completed_panics_when_enrollment_expired() {
 #[test]
 fn test_has_completed_returns_false_when_enrollment_expired() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7649,7 +7649,7 @@ fn test_has_completed_returns_false_when_enrollment_expired() {
 #[test]
 fn test_has_completed_returns_true_when_completed_before_expiry() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7689,7 +7689,7 @@ fn test_has_completed_returns_true_when_completed_before_expiry() {
 #[test]
 fn test_enrollment_expiry_none_allows_completion_at_any_time() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -7732,7 +7732,7 @@ fn test_enrollment_expiry_none_allows_completion_at_any_time() {
 #[test]
 fn test_certificate_issued_by_matches_contract_address() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -7778,7 +7778,7 @@ fn test_certificate_issued_by_matches_contract_address() {
 fn test_certificate_issued_by_is_not_admin_or_instructor() {
     // Verifies that issued_by is the *contract* address, not the admin or instructor.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -7835,7 +7835,7 @@ fn test_certificate_issued_by_is_not_admin_or_instructor() {
 fn test_certificate_issued_by_persists_after_revocation() {
     // Revoking a certificate must not clear the issued_by field.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -7883,7 +7883,7 @@ fn test_multiple_certificates_share_same_issued_by() {
     // All certificates issued by the same contract deployment should have
     // an identical issued_by regardless of which course or student.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student_a = Address::generate(&env);
     let student_b = Address::generate(&env);
@@ -7969,7 +7969,7 @@ fn test_init_sets_refund_window() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -7979,7 +7979,7 @@ fn test_init_sets_refund_window() {
     let sec_admin = Address::generate(&env);
     let treasury = Address::generate(&env);
 
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Use a non-default window so we can distinguish from the fallback 1000
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &500u32, &17_280u32,
@@ -7991,7 +7991,7 @@ fn test_init_sets_refund_window() {
 #[test]
 fn test_refund_request_within_window_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8027,7 +8027,7 @@ fn test_refund_request_at_window_boundary_succeeds() {
     // A request submitted exactly at enrolled_at + window must still succeed
     // (window is inclusive: elapsed == window is allowed, elapsed > window is rejected).
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8065,7 +8065,7 @@ fn test_refund_request_at_window_boundary_succeeds() {
 fn test_refund_request_one_ledger_past_window_rejected() {
     // A request at elapsed == window + 1 must be rejected.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8098,7 +8098,7 @@ fn test_refund_request_one_ledger_past_window_rejected() {
 #[should_panic(expected = "refund window has expired")]
 fn test_refund_request_far_past_window_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8132,7 +8132,7 @@ fn test_admin_can_extend_refund_window_after_init() {
     // Confirms that update_refund_window() still works post-init and
     // immediately affects subsequent request_refund() calls.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8174,7 +8174,7 @@ fn test_admin_can_extend_refund_window_after_init() {
 fn test_refund_window_zero_rejects_all_requests() {
     // When the window is 0, any elapsed ledger (≥ 1) is beyond the window.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -8217,7 +8217,7 @@ fn test_refund_boundary_within_vs_outside_refund_window_ledgers() {
     // independent enrollments under the same admin-configured window, so the
     // "within" and "outside" outcomes are verified in a single scenario.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let asset_client = token::StellarAssetClient::new(&env, &token_id);
 
     let window = 50u32;
@@ -8275,7 +8275,7 @@ fn test_get_course_extends_ttl_on_read() {
     // We advance the ledger to near the threshold so that a read *must* extend
     // the TTL to keep the entry alive, then confirm the entry is still readable.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -8309,7 +8309,7 @@ fn test_get_course_extends_ttl_on_each_successive_read() {
     // Multiple sequential reads must each independently succeed and keep the
     // entry alive by re-extending on every call.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -8340,7 +8340,7 @@ fn test_get_course_returns_none_without_error_for_missing_course() {
     // get_course() must return None (not panic) when the course does not exist.
     // The TTL-extension branch must not fire for an absent key.
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let result = client.get_course(&String::from_str(&env, "COURSE-DOES-NOT-EXIST"));
     assert!(result.is_none());
@@ -8351,7 +8351,7 @@ fn test_get_course_ttl_extension_does_not_mutate_course_data() {
     // TTL extension is a storage-layer side-effect only; course data must be
     // bit-for-bit identical before and after the ledger advance + re-read.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -8391,7 +8391,7 @@ fn test_get_course_ttl_extension_does_not_mutate_course_data() {
 fn test_register_course_stores_content_hash() {
     // Verify that the hash passed at registration is stored verbatim.
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[0xABu8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-STORE");
@@ -8415,7 +8415,7 @@ fn test_register_course_stores_content_hash() {
 fn test_register_course_distinct_hashes_stored_independently() {
     // Two courses with different hashes must each store their own value.
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash_a = BytesN::from_array(&env, &[0x11u8; 32]);
     let hash_b = BytesN::from_array(&env, &[0x22u8; 32]);
@@ -8458,7 +8458,7 @@ fn test_get_course_returns_content_hash_after_approval() {
     // The hash must survive the pending -> active transition and be
     // retrievable via get_course for an approved course.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[0x5Au8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-APPROVED");
@@ -8488,7 +8488,7 @@ fn test_get_course_returns_content_hash_after_approval() {
 fn test_get_course_returns_none_for_unknown_course_hash() {
     // A course that was never registered must not surface a content_hash.
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert!(client
         .get_course(&String::from_str(&env, "COURSE-HASH-MISSING"))
@@ -8498,7 +8498,7 @@ fn test_get_course_returns_none_for_unknown_course_hash() {
 #[test]
 fn test_instructor_can_update_content_hash_on_active_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let original_hash = BytesN::from_array(&env, &[0x01u8; 32]);
     let new_hash = BytesN::from_array(&env, &[0x02u8; 32]);
@@ -8527,7 +8527,7 @@ fn test_instructor_can_update_content_hash_on_active_course() {
 #[test]
 fn test_admin_can_update_content_hash() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let original_hash = BytesN::from_array(&env, &[0x03u8; 32]);
     let new_hash = BytesN::from_array(&env, &[0x04u8; 32]);
@@ -8555,7 +8555,7 @@ fn test_admin_can_update_content_hash() {
 #[test]
 fn test_instructor_can_update_content_hash_on_paused_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_hash = BytesN::from_array(&env, &[0x05u8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-UPDATE-PAUSED");
@@ -8582,7 +8582,7 @@ fn test_instructor_can_update_content_hash_on_paused_course() {
 #[should_panic(expected = "cannot update content hash of an archived course")]
 fn test_update_content_hash_archived_course_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_hash = BytesN::from_array(&env, &[0x06u8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-ARCHIVED");
@@ -8607,7 +8607,7 @@ fn test_update_content_hash_archived_course_rejected() {
 #[should_panic(expected = "unauthorized")]
 fn test_update_content_hash_random_caller_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let attacker = Address::generate(&env);
     let new_hash = BytesN::from_array(&env, &[0x07u8; 32]);
@@ -8630,7 +8630,7 @@ fn test_update_content_hash_random_caller_rejected() {
 #[test]
 fn test_update_content_hash_emits_event() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_hash = BytesN::from_array(&env, &[0x08u8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-EVENT");
@@ -8666,7 +8666,7 @@ fn test_update_content_hash_emits_event() {
 fn test_update_content_hash_updates_last_updated_ledger() {
     // Updating the hash must also bump last_updated_ledger to the current sequence.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_hash = BytesN::from_array(&env, &[0x09u8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-LEDGER");
@@ -8697,7 +8697,7 @@ fn test_update_content_hash_updates_last_updated_ledger() {
 fn test_content_hash_survives_enroll_and_completion() {
     // Enrollment and mark_completed writes must not overwrite the content_hash.
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[0xDDu8; 32]);
     let course_id = String::from_str(&env, "COURSE-HASH-PERSIST");
@@ -8741,7 +8741,7 @@ fn test_content_hash_survives_enroll_and_completion() {
 #[test]
 fn test_admin_operations_succeed_before_expiry() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry 1000 ledgers in the future
     let current_ledger = env.ledger().sequence();
@@ -8756,7 +8756,7 @@ fn test_admin_operations_succeed_before_expiry() {
 #[should_panic(expected = "admin role has expired")]
 fn test_admin_operations_blocked_after_expiry() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry 10 ledgers in the future
     let current_ledger = env.ledger().sequence();
@@ -8774,7 +8774,7 @@ fn test_admin_operations_blocked_after_expiry() {
 #[test]
 fn test_remove_admin_expiry() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set admin expiry
     let current_ledger = env.ledger().sequence();
@@ -8800,7 +8800,7 @@ fn test_remove_admin_expiry() {
 #[test]
 fn test_platform_pause_lifecycle_end_to_end() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Register and approve a course
     register_and_approve_course(
@@ -8865,7 +8865,7 @@ fn test_platform_pause_lifecycle_end_to_end() {
 #[should_panic(expected = "platform is paused")]
 fn test_enroll_blocked_during_platform_pause() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -8888,7 +8888,7 @@ fn test_enroll_blocked_during_platform_pause() {
 #[should_panic(expected = "platform is paused")]
 fn test_batch_enroll_blocked_during_platform_pause() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -8916,7 +8916,7 @@ fn test_batch_enroll_blocked_during_platform_pause() {
 #[test]
 fn test_enrollment_succeeds_below_platform_cap() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set platform cap to 2 enrollments
     client.set_platform_enrollment_cap(&admin, &Some(2));
@@ -8949,7 +8949,7 @@ fn test_enrollment_succeeds_below_platform_cap() {
 #[should_panic(expected = "platform has reached maximum total enrollment capacity")]
 fn test_enrollment_blocked_at_platform_cap() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set platform cap to 1 enrollment
     client.set_platform_enrollment_cap(&admin, &Some(1));
@@ -8980,7 +8980,7 @@ fn test_enrollment_blocked_at_platform_cap() {
 #[test]
 fn test_platform_counter_decrements_on_completion() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_platform_enrollment_cap(&admin, &Some(2));
 
@@ -9024,7 +9024,7 @@ fn test_platform_counter_decrements_on_completion() {
 #[test]
 fn test_platform_counter_decrements_on_refund() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_platform_enrollment_cap(&admin, &Some(2));
 
@@ -9079,7 +9079,7 @@ fn test_platform_counter_decrements_on_refund() {
 #[test]
 fn test_stress_total_active_enrollments_sequential() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     const COURSE_COUNT: u32 = 6;
     const STUDENT_COUNT: u32 = 8;
@@ -9170,7 +9170,7 @@ fn test_stress_total_active_enrollments_sequential() {
 #[should_panic(expected = "cannot mark completion for archived course")]
 fn test_mark_completed_on_archived_course_rejected() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9217,7 +9217,7 @@ fn test_mark_completed_on_archived_course_rejected() {
 #[should_panic(expected = "cannot mark completion for archived course")]
 fn test_mark_completed_rejects_archived_course_even_with_active_enrollment() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9259,7 +9259,7 @@ fn test_mark_completed_rejects_archived_course_even_with_active_enrollment() {
 #[test]
 fn test_mark_completed_succeeds_on_paused_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9301,7 +9301,7 @@ fn test_mark_completed_succeeds_on_paused_course() {
 #[test]
 fn test_set_prerequisite_courses_success() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9339,7 +9339,7 @@ fn test_set_prerequisite_courses_success() {
 #[should_panic(expected = "unauthorized")]
 fn test_set_prerequisite_courses_unauthorized() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9375,7 +9375,7 @@ fn test_set_prerequisite_courses_unauthorized() {
 #[should_panic(expected = "course cannot be its own prerequisite")]
 fn test_set_prerequisite_courses_self_reference_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9398,7 +9398,7 @@ fn test_set_prerequisite_courses_self_reference_rejected() {
 #[should_panic(expected = "prerequisite course not found")]
 fn test_set_prerequisite_courses_nonexistent_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -9424,7 +9424,7 @@ fn test_set_prerequisite_courses_nonexistent_rejected() {
 #[should_panic(expected = "prerequisite course not completed")]
 fn test_enroll_blocked_without_completed_prerequisite() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9463,7 +9463,7 @@ fn test_enroll_blocked_without_completed_prerequisite() {
 #[should_panic(expected = "prerequisite course not completed")]
 fn test_enroll_blocked_when_prerequisite_completed_but_not_certified() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9509,7 +9509,7 @@ fn test_enroll_blocked_when_prerequisite_completed_but_not_certified() {
 #[test]
 fn test_enroll_succeeds_with_completed_and_certified_prerequisite() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9566,7 +9566,7 @@ fn test_enroll_succeeds_with_completed_and_certified_prerequisite() {
 #[should_panic(expected = "prerequisite course not completed")]
 fn test_enroll_blocked_when_prerequisite_certificate_revoked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9629,7 +9629,7 @@ fn test_enroll_blocked_when_prerequisite_certificate_revoked() {
 #[should_panic(expected = "certificate already issued for this enrollment")]
 fn test_issue_certificate_after_revoke_is_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9701,7 +9701,7 @@ fn test_issue_certificate_after_revoke_is_rejected() {
 #[test]
 fn test_reissue_certificate_allowed_after_re_enroll() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -9781,7 +9781,7 @@ fn test_reissue_certificate_allowed_after_re_enroll() {
 #[test]
 fn test_propose_upgrade_authorized() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
@@ -9798,7 +9798,7 @@ fn test_propose_upgrade_authorized() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_propose_upgrade_unauthorized() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
@@ -9811,7 +9811,7 @@ fn test_propose_upgrade_unauthorized() {
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_upgrade_contract_before_timelock_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
@@ -9824,7 +9824,7 @@ fn test_upgrade_contract_before_timelock_fails() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_upgrade_contract_unauthorized_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
@@ -9837,7 +9837,7 @@ fn test_upgrade_contract_unauthorized_fails() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_upgrade_contract_without_proposal_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.upgrade_contract(&admin, &sec_admin);
 }
@@ -9854,7 +9854,7 @@ fn test_upgrade_contract_executes_after_timelock_elapses() {
     // to upload — but that failure originates from the host, not from our
     // authorization or time-lock logic.
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
@@ -9870,7 +9870,7 @@ fn test_upgrade_contract_executes_after_timelock_elapses() {
 #[test]
 fn test_upgrade_executed_event_first_upgrade_emits_none_old_wasm_hash() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_wasm_hash = BytesN::from_array(&env, &[0xC3u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &new_wasm_hash);
@@ -9928,7 +9928,7 @@ fn test_upgrade_executed_event_first_upgrade_emits_none_old_wasm_hash() {
 #[test]
 fn test_upgrade_executed_event_subsequent_upgrade_has_previous_hash_as_old() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let first_hash = BytesN::from_array(&env, &[0xD1u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &first_hash);
@@ -9999,7 +9999,7 @@ fn test_upgrade_executed_event_subsequent_upgrade_has_previous_hash_as_old() {
 #[test]
 fn test_cancel_upgrade_authorized() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
@@ -10013,7 +10013,7 @@ fn test_cancel_upgrade_authorized() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_cancel_upgrade_unauthorized_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
@@ -10025,7 +10025,7 @@ fn test_cancel_upgrade_unauthorized_fails() {
 #[test]
 fn test_set_upgrade_timelock_authorized() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_upgrade_timelock(&admin, &sec_admin, &51_840u32);
     assert_eq!(client.get_upgrade_timelock(), 51_840u32);
@@ -10034,27 +10034,27 @@ fn test_set_upgrade_timelock_authorized() {
 #[test]
 fn test_set_upgrade_timelock_accepts_minimum() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_upgrade_timelock(
         &admin,
         &sec_admin,
-        &SorobanLardContract::MIN_UPGRADE_TIMELOCK_LEDGERS,
+        &StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS,
     );
     assert_eq!(
         client.get_upgrade_timelock(),
-        SorobanLardContract::MIN_UPGRADE_TIMELOCK_LEDGERS
+        StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS
     );
 }
 
 #[test]
 fn test_get_contract_version_returns_semver_constant() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(
         client.get_contract_version(),
-        String::from_str(&env, SorobanLardContract::CONTRACT_VERSION)
+        String::from_str(&env, StellarTalentsContract::CONTRACT_VERSION)
     );
 }
 
@@ -10062,7 +10062,7 @@ fn test_get_contract_version_returns_semver_constant() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_set_upgrade_timelock_unauthorized_fails() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     client.set_upgrade_timelock(&admin, &random, &500u32);
@@ -10075,7 +10075,7 @@ fn test_set_upgrade_timelock_unauthorized_fails() {
 #[test]
 fn test_issue_141_certificate_course_id_matches_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10120,7 +10120,7 @@ fn test_issue_141_certificate_course_id_matches_enrollment() {
 #[should_panic(expected = "enrollment not found")]
 fn test_issue_141_certificate_requires_enrollment_in_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -10150,7 +10150,7 @@ fn test_issue_141_certificate_requires_enrollment_in_course() {
 #[test]
 fn test_issue_141_enrollment_ref_is_unique_per_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10204,7 +10204,7 @@ fn test_issue_141_enrollment_ref_is_unique_per_enrollment() {
 #[test]
 fn test_issue_146_revocation_starts_pending() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10254,7 +10254,7 @@ fn test_issue_146_revocation_starts_pending() {
 #[test]
 fn test_issue_146_student_can_challenge_pending_revocation() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10302,7 +10302,7 @@ fn test_issue_146_student_can_challenge_pending_revocation() {
 #[should_panic(expected = "only the certificate holder may challenge a revocation")]
 fn test_issue_146_unauthorized_challenge_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let attacker = Address::generate(&env);
@@ -10344,7 +10344,7 @@ fn test_issue_146_unauthorized_challenge_fails() {
 #[should_panic(expected = "certificate has no pending revocation to challenge")]
 fn test_issue_146_challenge_without_revocation_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10383,7 +10383,7 @@ fn test_issue_146_challenge_without_revocation_fails() {
 #[should_panic(expected = "revocation challenge period has expired")]
 fn test_issue_146_late_challenge_fails() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10430,7 +10430,7 @@ fn test_issue_146_late_challenge_fails() {
 #[test]
 fn test_issue_146_revocation_becomes_permanent_after_deadline() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10481,7 +10481,7 @@ fn test_issue_146_revocation_becomes_permanent_after_deadline() {
 #[should_panic(expected = "certificate is already revoked")]
 fn test_issue_146_double_revocation_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10521,7 +10521,7 @@ fn test_issue_146_double_revocation_rejected() {
 #[test]
 fn test_issue_146_challenge_boundary_condition() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10570,7 +10570,7 @@ fn test_issue_146_challenge_boundary_condition() {
 #[test]
 fn test_issue_146_rerevocation_after_successful_challenge() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10623,7 +10623,7 @@ fn test_issue_146_rerevocation_after_successful_challenge() {
 #[test]
 fn test_issue_146_configurable_challenge_period() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Set a short challenge period (5 ledgers)
     client.set_revocation_challenge_period(&admin, &5u32);
@@ -10670,7 +10670,7 @@ fn test_issue_146_configurable_challenge_period() {
 /// return the certificate id.
 fn issue_test_certificate(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -10704,7 +10704,7 @@ fn issue_test_certificate(
 #[test]
 fn test_issue_383_update_challenge_period_shorter_window_challenge_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let (student, cert_id) = issue_test_certificate(
         &env,
@@ -10717,7 +10717,7 @@ fn test_issue_383_update_challenge_period_shorter_window_challenge_succeeds() {
     );
 
     // Shrink the challenge window from 17_280 to 10 ledgers.
-    client.update_revocation_challenge_period(&admin, &10u32);
+    client.update_revocation_period(&admin, &10u32);
     assert_eq!(client.get_revocation_challenge_period(), 10);
 
     let revoke_ledger = env.ledger().sequence();
@@ -10742,7 +10742,7 @@ fn test_issue_383_update_challenge_period_shorter_window_challenge_succeeds() {
 #[should_panic(expected = "revocation challenge period has expired")]
 fn test_issue_383_update_challenge_period_shorter_window_challenge_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let (student, cert_id) = issue_test_certificate(
         &env,
@@ -10754,7 +10754,7 @@ fn test_issue_383_update_challenge_period_shorter_window_challenge_rejected() {
         "CERT-383-SHORT-LATE",
     );
 
-    client.update_revocation_challenge_period(&admin, &10u32);
+    client.update_revocation_period(&admin, &10u32);
 
     let revoke_ledger = env.ledger().sequence();
     client.revoke_certificate(&admin, &cert_id, &String::from_str(&env, "TEST"));
@@ -10770,7 +10770,7 @@ fn test_issue_383_update_challenge_period_shorter_window_challenge_rejected() {
 #[test]
 fn test_issue_383_pre_existing_certificate_uses_period_at_revocation_time() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Certificate is issued while the default (17_280) period is active.
     let (student, cert_id) = issue_test_certificate(
@@ -10792,7 +10792,7 @@ fn test_issue_383_pre_existing_certificate_uses_period_at_revocation_time() {
     assert_eq!(deadline, revoke_ledger + 17_280);
 
     // Shrinking the period afterwards must not move the existing deadline.
-    client.update_revocation_challenge_period(&admin, &10u32);
+    client.update_revocation_period(&admin, &10u32);
     assert_eq!(client.get_revocation_challenge_period(), 10);
     assert_eq!(
         client
@@ -10818,7 +10818,7 @@ fn test_issue_383_pre_existing_certificate_uses_period_at_revocation_time() {
 #[test]
 fn test_enrollment_rejected_event_emitted_for_paused_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10872,7 +10872,7 @@ fn test_enrollment_rejected_event_emitted_for_paused_course() {
 #[test]
 fn test_enrollment_rejected_event_emitted_for_pending_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10923,7 +10923,7 @@ fn test_enrollment_rejected_event_emitted_for_pending_course() {
 #[test]
 fn test_enrollment_rejected_event_emitted_for_archived_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -10981,7 +10981,7 @@ fn test_enrollment_rejected_event_emitted_for_archived_course() {
 #[should_panic(expected = "course_id contains invalid characters")]
 fn test_register_course_rejects_null_byte_in_id() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with embedded null byte
     let course_id_with_null = String::from_bytes(
@@ -11004,7 +11004,7 @@ fn test_register_course_rejects_null_byte_in_id() {
 #[should_panic(expected = "course_id contains invalid characters")]
 fn test_register_course_rejects_control_characters_in_id() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with various control characters (newline, tab, etc.)
     let course_id_with_control = String::from_bytes(
@@ -11027,7 +11027,7 @@ fn test_register_course_rejects_control_characters_in_id() {
 #[should_panic(expected = "course_id contains invalid characters")]
 fn test_register_course_rejects_delete_character_in_id() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with delete character (0x7F)
     let course_id_with_delete =
@@ -11047,7 +11047,7 @@ fn test_register_course_rejects_delete_character_in_id() {
 #[test]
 fn test_register_course_accepts_printable_ascii() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with various printable ASCII characters (excluding backtick and tilde as per validation)
     let course_id = String::from_str(&env, "COURSE-ABC-123!@#$%^&*()_+-=[]{}|;':\",./<>?");
@@ -11070,7 +11070,7 @@ fn test_register_course_accepts_printable_ascii() {
 fn test_register_course_accepts_unicode_above_0x7E() {
     // Course IDs with characters above printable ASCII range (> 0x7E) are also rejected
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Course ID with extended ASCII character (tilde 0x7E is the boundary)
     // Characters like 0x7F (DEL) and above should be rejected
@@ -11098,7 +11098,7 @@ fn test_register_course_accepts_unicode_above_0x7E() {
 #[should_panic(expected = "already marked as completed")]
 fn test_mark_completed_twice_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11141,7 +11141,7 @@ fn test_mark_completed_twice_idempotency_check() {
     // Verify that calling mark_completed twice with the same evidence
     // results in the second call being rejected
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11186,7 +11186,7 @@ fn test_approve_course_immediately_after_init_rejected() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -11197,7 +11197,7 @@ fn test_approve_course_immediately_after_init_rejected() {
     let treasury = Address::generate(&env);
     let instructor = Address::generate(&env);
 
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
     );
@@ -11226,7 +11226,7 @@ fn test_approve_course_after_init_governance_window_succeeds() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -11237,7 +11237,7 @@ fn test_approve_course_after_init_governance_window_succeeds() {
     let treasury = Address::generate(&env);
     let instructor = Address::generate(&env);
 
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
     );
@@ -11277,7 +11277,7 @@ fn test_approve_course_at_init_governance_window_boundary() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -11288,7 +11288,7 @@ fn test_approve_course_at_init_governance_window_boundary() {
     let treasury = Address::generate(&env);
     let instructor = Address::generate(&env);
 
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let init_ledger = env.ledger().sequence();
     client.init(
         &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
@@ -11330,7 +11330,7 @@ fn test_approve_course_init_ledger_stored_correctly() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -11340,7 +11340,7 @@ fn test_approve_course_init_ledger_stored_correctly() {
     let sec_admin = Address::generate(&env);
     let treasury = Address::generate(&env);
 
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Capture ledger before and after init
     let ledger_before = env.ledger().sequence();
@@ -11361,7 +11361,7 @@ fn test_approve_course_init_ledger_stored_correctly() {
 #[test]
 fn test_fee_preview_matches_actual_enroll_deduction() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     // Large-payment surcharge of 5% applies to payments above 50 USDC.
@@ -11413,7 +11413,7 @@ fn test_fee_preview_matches_actual_enroll_deduction() {
 #[test]
 fn test_issue_certificate_with_uuid_enrollment_reference() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11462,7 +11462,7 @@ fn test_issue_certificate_with_uuid_enrollment_reference() {
 #[should_panic(expected = "evidence_hash cannot be empty")]
 fn test_mark_completed_rejects_empty_evidence_hash() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11490,7 +11490,7 @@ fn test_mark_completed_rejects_empty_evidence_hash() {
 #[test]
 fn test_mark_completed_with_evidence_needs_no_student_signature() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11534,7 +11534,7 @@ fn test_mark_completed_with_evidence_needs_no_student_signature() {
 #[should_panic(expected = "unauthorized")]
 fn test_get_certificate_denies_third_party_even_with_student_auth() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11578,7 +11578,7 @@ fn test_get_certificate_denies_third_party_even_with_student_auth() {
 #[test]
 fn test_get_certificate_allows_student_instructor_and_admin() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -11626,7 +11626,7 @@ fn test_get_certificate_allows_student_instructor_and_admin() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_cannot_set_enrollment_expiry() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11649,7 +11649,7 @@ fn test_frozen_instructor_cannot_set_enrollment_expiry() {
 #[test]
 fn test_admin_can_set_enrollment_expiry_for_frozen_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11673,7 +11673,7 @@ fn test_admin_can_set_enrollment_expiry_for_frozen_instructor() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_cannot_update_content_hash() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11696,7 +11696,7 @@ fn test_frozen_instructor_cannot_update_content_hash() {
 #[test]
 fn test_admin_can_update_content_hash_for_frozen_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11721,7 +11721,7 @@ fn test_admin_can_update_content_hash_for_frozen_instructor() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_cannot_set_prerequisite_courses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11745,7 +11745,7 @@ fn test_frozen_instructor_cannot_set_prerequisite_courses() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_frozen_instructor_cannot_unpause_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11769,7 +11769,7 @@ fn test_frozen_instructor_cannot_unpause_course() {
 #[should_panic(expected = "course_id cannot be empty")]
 fn test_register_course_rejects_empty_course_id() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -11787,7 +11787,7 @@ fn test_register_course_rejects_empty_course_id() {
 #[should_panic(expected = "max_capacity must be greater than zero")]
 fn test_register_course_rejects_zero_max_capacity() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -11805,7 +11805,7 @@ fn test_register_course_rejects_zero_max_capacity() {
 #[should_panic(expected = "max_capacity must be greater than zero")]
 fn test_update_course_rejects_zero_max_capacity() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11828,7 +11828,7 @@ fn test_update_course_rejects_zero_max_capacity() {
 #[test]
 fn test_update_course_allows_unlimited_capacity_with_none() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -11877,7 +11877,7 @@ fn advance_below_course_ttl_threshold(env: &Env) {
 #[test]
 fn test_pause_course_extends_course_ttl() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11892,21 +11892,21 @@ fn test_pause_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < SorobanLardContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.pause_course(&instructor, &course_id);
 
     assert_eq!(
         course_ttl(&env, &contract_id, &course_id),
-        SorobanLardContract::PERSISTENT_TTL_EXTEND_TO
+        StellarTalentsContract::PERSISTENT_TTL_EXTEND_TO
     );
 }
 
 #[test]
 fn test_unpause_course_extends_course_ttl() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -11922,21 +11922,21 @@ fn test_unpause_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < SorobanLardContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.unpause_course(&instructor, &course_id);
 
     assert_eq!(
         course_ttl(&env, &contract_id, &course_id),
-        SorobanLardContract::PERSISTENT_TTL_EXTEND_TO
+        StellarTalentsContract::PERSISTENT_TTL_EXTEND_TO
     );
 }
 
 #[test]
 fn test_reject_course_extends_course_ttl() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-TTL-REJECT");
     client.register_course(
@@ -11952,7 +11952,7 @@ fn test_reject_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < SorobanLardContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.reject_course(
@@ -11963,7 +11963,7 @@ fn test_reject_course_extends_course_ttl() {
 
     assert_eq!(
         course_ttl(&env, &contract_id, &course_id),
-        SorobanLardContract::PERSISTENT_TTL_EXTEND_TO
+        StellarTalentsContract::PERSISTENT_TTL_EXTEND_TO
     );
 }
 
@@ -11976,7 +11976,7 @@ fn test_reject_course_extends_course_ttl() {
 /// certificate that a bulk revocation should be able to reach.
 fn enroll_and_certify(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     student: &Address,
@@ -12008,7 +12008,7 @@ fn enroll_and_certify(
 #[test]
 fn test_bulk_revoke_course_certificates_single_certificate() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12067,7 +12067,7 @@ fn test_bulk_revoke_course_certificates_single_certificate() {
 #[test]
 fn test_bulk_revoke_course_certificates_revokes_five_certificates() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12152,7 +12152,7 @@ fn benchmark_bulk_revoke_course_certificates_100_items() {
     const CERTIFICATE_COUNT: u32 = 100;
 
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-BULK-BENCHMARK");
     register_and_approve_course(
         &env,
@@ -12211,7 +12211,7 @@ fn benchmark_bulk_revoke_course_certificates_100_items() {
 #[test]
 fn test_bulk_revoke_only_affects_target_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12291,7 +12291,7 @@ fn test_bulk_revoke_only_affects_target_course() {
 #[test]
 fn test_bulk_revoke_skips_already_revoked_certificates() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12355,7 +12355,7 @@ fn test_bulk_revoke_skips_already_revoked_certificates() {
 #[test]
 fn test_bulk_revoke_emits_course_certificates_revoked_event() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12397,7 +12397,7 @@ fn test_bulk_revoke_emits_course_certificates_revoked_event() {
 #[test]
 fn test_bulk_revoked_certificate_can_still_be_challenged_and_re_revoked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12447,7 +12447,7 @@ fn test_bulk_revoked_certificate_can_still_be_challenged_and_re_revoked() {
 #[should_panic(expected = "unauthorized: bulk_revoke_course_certificates")]
 fn test_bulk_revoke_unauthorized_caller_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12480,7 +12480,7 @@ fn test_bulk_revoke_unauthorized_caller_rejected() {
 #[should_panic(expected = "course not found")]
 fn test_bulk_revoke_unknown_course_rejected() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client
         .bulk_revoke_course_certificates(&admin, &String::from_str(&env, "COURSE-DOES-NOT-EXIST"));
@@ -12490,7 +12490,7 @@ fn test_bulk_revoke_unknown_course_rejected() {
 #[should_panic(expected = "no certificates issued for this course")]
 fn test_bulk_revoke_course_without_certificates_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12508,7 +12508,7 @@ fn test_bulk_revoke_course_without_certificates_rejected() {
 #[test]
 fn test_get_course_certificates_empty_for_course_without_issuance() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -12536,7 +12536,7 @@ fn test_get_course_certificates_empty_for_course_without_issuance() {
 #[should_panic(expected = "withdraw_tokens: amount must be greater than zero")]
 fn test_withdraw_tokens_rejects_zero_amount() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.withdraw_tokens(
         &admin,
         &sec_admin,
@@ -12550,7 +12550,7 @@ fn test_withdraw_tokens_rejects_zero_amount() {
 #[should_panic(expected = "withdraw_tokens: amount must be greater than zero")]
 fn test_withdraw_tokens_rejects_negative_amount() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.withdraw_tokens(
         &admin,
         &sec_admin,
@@ -12563,7 +12563,7 @@ fn test_withdraw_tokens_rejects_negative_amount() {
 #[test]
 fn test_withdraw_tokens_accepts_positive_amount() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_mint = token::StellarAssetClient::new(&env, &token_id);
     let destination = Address::generate(&env);
     token_mint.mint(&contract_id, &500_000_000i128);
@@ -12588,7 +12588,7 @@ fn test_withdraw_tokens_accepts_positive_amount() {
 #[should_panic(expected = "update_default_fee: new fee is identical to the current fee")]
 fn test_update_default_fee_rejects_same_value() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Platform was initialised with 20% — calling with 20 again must panic.
     client.update_default_fee(&admin, &20u32);
 }
@@ -12596,7 +12596,7 @@ fn test_update_default_fee_rejects_same_value() {
 #[test]
 fn test_update_default_fee_accepts_different_value() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.update_default_fee(&admin, &15u32);
     client.update_default_fee(&admin, &25u32);
 }
@@ -12609,7 +12609,7 @@ fn test_update_default_fee_accepts_different_value() {
 fn test_update_default_fee_accepts_zero_boundary() {
     // 0% is a valid fee percentage (the lower boundary) and must be accepted.
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_default_fee(&admin, &0u32);
     assert_eq!(client.get_platform_fee(&admin), 0u32);
@@ -12619,7 +12619,7 @@ fn test_update_default_fee_accepts_zero_boundary() {
 fn test_update_default_fee_accepts_hundred_boundary() {
     // 100% is a valid fee percentage (the upper boundary) and must be accepted.
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_default_fee(&admin, &100u32);
     assert_eq!(client.get_platform_fee(&admin), 100u32);
@@ -12630,7 +12630,7 @@ fn test_update_default_fee_accepts_hundred_boundary() {
 fn test_update_default_fee_rejects_101_above_boundary() {
     // 101% exceeds the maximum allowed and must panic before any state is written.
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.update_default_fee(&admin, &101u32);
 }
@@ -12643,7 +12643,7 @@ fn test_update_default_fee_rejects_101_above_boundary() {
 #[should_panic(expected = "transfer_admin: cooldown active")]
 fn test_transfer_admin_cooldown_blocks_rapid_rotation() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let a1 = Address::generate(&env);
     let s1 = Address::generate(&env);
     client.transfer_admin(&admin, &sec_admin, &a1, &s1);
@@ -12656,7 +12656,7 @@ fn test_transfer_admin_cooldown_blocks_rapid_rotation() {
 #[test]
 fn test_transfer_admin_succeeds_after_cooldown() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let a1 = Address::generate(&env);
     let s1 = Address::generate(&env);
     client.transfer_admin(&admin, &sec_admin, &a1, &s1);
@@ -12672,7 +12672,7 @@ fn test_transfer_admin_succeeds_after_cooldown() {
 #[test]
 fn test_transfer_admin_first_call_never_blocked() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let a = Address::generate(&env);
     let s = Address::generate(&env);
     // First-ever call — no LastAdminTransferLedger stored; must succeed.
@@ -12687,7 +12687,7 @@ fn test_transfer_admin_first_call_never_blocked() {
 #[should_panic(expected = "course auto-paused after")]
 fn test_circuit_breaker_trips_after_threshold_failures() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -12713,7 +12713,7 @@ fn test_circuit_breaker_trips_after_threshold_failures() {
 #[test]
 fn test_circuit_breaker_does_not_trip_below_threshold() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -12753,7 +12753,7 @@ fn test_circuit_breaker_does_not_trip_below_threshold() {
 #[test]
 fn test_circuit_breaker_course_can_be_unpaused_by_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -12796,7 +12796,7 @@ fn test_circuit_breaker_course_can_be_unpaused_by_instructor() {
 #[should_panic(expected = "content_hash cannot be all zero bytes")]
 fn test_register_course_rejects_zero_content_hash() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.register_course(
         &instructor,
@@ -12813,7 +12813,7 @@ fn test_register_course_rejects_zero_content_hash() {
 #[test]
 fn test_register_course_accepts_non_zero_content_hash() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let non_zero_hash = BytesN::from_array(&env, &[1u8; 32]);
     client.register_course(
@@ -12835,7 +12835,7 @@ fn test_register_course_accepts_non_zero_content_hash() {
 #[test]
 fn test_withdraw_tokens_requires_both_admins() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Fund the contract with tokens
     let token_client = token::StellarAssetClient::new(&env, &token_id);
@@ -12854,7 +12854,7 @@ fn test_withdraw_tokens_requires_both_admins() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_withdraw_tokens_rejects_single_admin() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let destination = Address::generate(&env);
     let other = Address::generate(&env);
@@ -12869,7 +12869,7 @@ fn test_withdraw_tokens_rejects_single_admin() {
 #[test]
 fn test_mark_completed_extends_enrollment_and_course_ttl() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-TTL-TEST");
     let student = Address::generate(&env);
@@ -12906,7 +12906,7 @@ fn test_mark_completed_extends_enrollment_and_course_ttl() {
 #[test]
 fn test_issue_certificate_extends_enrollment_ttl() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-CERT-TTL");
     let student = Address::generate(&env);
@@ -12954,7 +12954,7 @@ fn test_issue_certificate_extends_enrollment_ttl() {
 #[test]
 fn test_list_courses_u32_max_limit_does_not_overflow() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let ids = [
         "COURSE-LIST-A",
@@ -13037,9 +13037,9 @@ fn test_list_courses_u32_max_limit_does_not_overflow() {
 #[test]
 fn test_list_courses_clamps_limit_to_max_page_size() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    let catalog_len = SorobanLardContract::MAX_PAGE_SIZE + 10;
+    let catalog_len = StellarTalentsContract::MAX_PAGE_SIZE + 10;
     client.update_max_courses_limit(&admin, &catalog_len);
 
     for i in 0..catalog_len {
@@ -13058,27 +13058,27 @@ fn test_list_courses_clamps_limit_to_max_page_size() {
 
     // A limit above the cap is silently clamped rather than copying the
     // entire remaining catalog in one call.
-    let page = client.list_courses(&0u32, &(SorobanLardContract::MAX_PAGE_SIZE + 100));
-    assert_eq!(page.len(), SorobanLardContract::MAX_PAGE_SIZE);
+    let page = client.list_courses(&0u32, &(StellarTalentsContract::MAX_PAGE_SIZE + 100));
+    assert_eq!(page.len(), StellarTalentsContract::MAX_PAGE_SIZE);
     assert_eq!(
         page.get(0).unwrap(),
         String::from_str(&env, "COURSE-PAGE-000")
     );
     assert_eq!(
-        page.get(SorobanLardContract::MAX_PAGE_SIZE - 1).unwrap(),
+        page.get(StellarTalentsContract::MAX_PAGE_SIZE - 1).unwrap(),
         String::from_str(
             &env,
-            &format!("COURSE-PAGE-{:03}", SorobanLardContract::MAX_PAGE_SIZE - 1)
+            &format!("COURSE-PAGE-{:03}", StellarTalentsContract::MAX_PAGE_SIZE - 1)
         )
     );
 
-    let rest = client.list_courses(&SorobanLardContract::MAX_PAGE_SIZE, &u32::MAX);
+    let rest = client.list_courses(&StellarTalentsContract::MAX_PAGE_SIZE, &u32::MAX);
     assert_eq!(rest.len(), 10);
     assert_eq!(
         rest.get(0).unwrap(),
         String::from_str(
             &env,
-            &format!("COURSE-PAGE-{:03}", SorobanLardContract::MAX_PAGE_SIZE)
+            &format!("COURSE-PAGE-{:03}", StellarTalentsContract::MAX_PAGE_SIZE)
         )
     );
 
@@ -13128,8 +13128,8 @@ fn seed_course_catalog(env: &Env, contract_id: &Address, len: u32) -> soroban_sd
 #[test]
 fn test_list_courses_pages_cover_catalog_exactly_once() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
-    let max_page = SorobanLardContract::MAX_PAGE_SIZE;
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
+    let max_page = StellarTalentsContract::MAX_PAGE_SIZE;
 
     for seed in 1..=64u64 {
         let mut rng = TestRng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
@@ -13163,8 +13163,8 @@ fn test_list_courses_pages_cover_catalog_exactly_once() {
 #[test]
 fn test_list_courses_offset_and_limit_past_end_never_panics() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
-    let max_page = SorobanLardContract::MAX_PAGE_SIZE;
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
+    let max_page = StellarTalentsContract::MAX_PAGE_SIZE;
 
     // Extremes first: both arguments at u32::MAX on an empty catalog.
     assert_eq!(client.list_courses(&u32::MAX, &u32::MAX).len(), 0);
@@ -13200,7 +13200,7 @@ fn test_list_courses_offset_and_limit_past_end_never_panics() {
 /// student, and return the enrolled student address.
 fn setup_arbitration(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -13261,7 +13261,7 @@ fn get_arbitration_resolved_event(
 #[test]
 fn test_escalation_creates_retrievable_arbitration_case() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let course_id_str = "COURSE-ARB-255";
@@ -13308,7 +13308,7 @@ fn test_escalation_creates_retrievable_arbitration_case() {
 #[should_panic(expected = "arbitration case already open for this dispute")]
 fn test_duplicate_escalation_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = setup_arbitration(
         &env,
@@ -13331,7 +13331,7 @@ fn test_duplicate_escalation_rejected() {
 /// Mint funds for a fresh student and enroll them in an existing course.
 fn mint_and_enroll_student(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     course_id: &str,
 ) -> Address {
@@ -13346,7 +13346,7 @@ fn mint_and_enroll_student(
 #[test]
 fn test_arbitration_cases_indexed_by_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_arbitration_fee_config(&admin, &5_000_000);
     register_and_approve_course(
@@ -13425,7 +13425,7 @@ fn test_arbitration_cases_indexed_by_course() {
 #[test]
 fn test_arbitration_cases_indexed_by_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_arbitration_fee_config(&admin, &5_000_000);
     register_and_approve_course(
@@ -13478,7 +13478,7 @@ fn test_arbitration_cases_indexed_by_student() {
 #[test]
 fn test_resolve_arbitration_refund_to_student() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
@@ -13526,7 +13526,7 @@ fn test_resolve_arbitration_refund_to_student() {
 #[test]
 fn test_resolve_arbitration_payout_to_instructor() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
@@ -13585,7 +13585,7 @@ fn test_resolve_arbitration_payout_to_instructor() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_resolve_arbitration_requires_secondary_admin_cosignature() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = setup_arbitration(
         &env,
@@ -13619,7 +13619,7 @@ fn test_resolve_arbitration_requires_secondary_admin_cosignature() {
 /// fee in basis points and returns the recorded enrollment.
 fn enroll_and_get_split(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -13644,9 +13644,23 @@ fn enroll_and_get_split(
 #[test]
 fn test_payment_split_is_lossless_for_integer_prices() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
+    let mut expected_treasury_balance = token::Client::new(&env, &token_id).balance(&treasury);
 
-    for (i, price) in [1i128, 7, 99, 100, 101, 999, 1_000, 12_345, 500_000_000].iter() {
+    for (i, price) in [
+        100_000i128,
+        100_007,
+        100_099,
+        100_100,
+        100_101,
+        100_999,
+        101_000,
+        112_345,
+        500_000_000,
+    ]
+    .iter()
+    .enumerate()
+    {
         let course_id = format!("SPLIT-INT-{}", i);
         let enrollment = enroll_and_get_split(
             &env,
@@ -13668,9 +13682,10 @@ fn test_payment_split_is_lossless_for_integer_prices() {
         );
         assert!(enrollment.platform_amount >= 0);
         assert!(enrollment.instructor_amount >= 0);
+        expected_treasury_balance += enrollment.platform_amount;
         assert_eq!(
             token::Client::new(&env, &token_id).balance(&treasury),
-            enrollment.platform_amount
+            expected_treasury_balance
         );
     }
 }
@@ -13680,10 +13695,10 @@ fn test_payment_split_is_lossless_for_integer_prices() {
 #[test]
 fn test_payment_split_loses_no_stroop_when_price_not_divisible_by_100() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    // 20% platform fee: 1_001 * 2000 / 10000 = 200 (remainder 200 stroops).
-    let price = 1_001i128;
+    // At 20%, fractional stroops stay with the instructor.
+    let price = 100_001i128;
     let enrollment = enroll_and_get_split(
         &env,
         &client,
@@ -13695,8 +13710,8 @@ fn test_payment_split_loses_no_stroop_when_price_not_divisible_by_100() {
         2_000,
     );
 
-    assert_eq!(enrollment.platform_amount, 200);
-    assert_eq!(enrollment.instructor_amount, 801);
+    assert_eq!(enrollment.platform_amount, 20_000);
+    assert_eq!(enrollment.instructor_amount, 80_001);
     assert_eq!(
         enrollment.platform_amount + enrollment.instructor_amount,
         price,
@@ -13719,7 +13734,7 @@ fn test_payment_split_loses_no_stroop_when_price_not_divisible_by_100() {
 #[test]
 fn test_full_lifecycle_dispute_resolved_for_student() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let student_initial_balance = 100_000_000_000i128;
@@ -13835,7 +13850,7 @@ fn test_full_lifecycle_dispute_resolved_for_student() {
 #[test]
 fn test_full_lifecycle_dispute_resolved_for_instructor() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let student_initial_balance = 100_000_000_000i128;
@@ -13949,7 +13964,7 @@ fn test_full_lifecycle_dispute_resolved_for_instructor() {
 #[test]
 fn test_instructor_can_escalate_arbitration() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let _student = setup_arbitration(
@@ -13984,7 +13999,7 @@ fn test_instructor_can_escalate_arbitration() {
 #[test]
 fn test_arbitration_timeout_boundary_auto_refunds_caller() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
@@ -13998,7 +14013,7 @@ fn test_arbitration_timeout_boundary_auto_refunds_caller() {
     let timeout = client.get_arbitration_timeout_ledgers();
     assert_eq!(
         timeout,
-        SorobanLardContract::ARBITRATION_TIMEOUT_LEDGERS,
+        StellarTalentsContract::ARBITRATION_TIMEOUT_LEDGERS,
         "getter must expose the constant used by the contract"
     );
     let timeout_at = case.opened_at_ledger + timeout;
@@ -14052,7 +14067,7 @@ fn test_arbitration_timeout_boundary_auto_refunds_caller() {
 #[should_panic(expected = "arbitration case has timed out; use claim_arbitration_timeout")]
 fn test_resolve_arbitration_after_timeout_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
@@ -14083,7 +14098,7 @@ fn test_resolve_arbitration_after_timeout_rejected() {
 #[should_panic(expected = "arbitration case is not open")]
 fn test_arbitration_timeout_cannot_claim_resolved_case() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
@@ -14119,7 +14134,7 @@ fn test_arbitration_timeout_cannot_claim_resolved_case() {
 #[test]
 fn test_arbitration_auto_refund_triggers_after_window_elapses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 10_000_000i128;
     let student = setup_arbitration(
@@ -14130,7 +14145,7 @@ fn test_arbitration_auto_refund_triggers_after_window_elapses() {
     client.escalate_to_arbitration(&student, &course_id);
 
     let case = client.get_arbitration_case(&student, &course_id).unwrap();
-    let timeout_at = case.opened_at_ledger + SorobanLardContract::ARBITRATION_TIMEOUT_LEDGERS;
+    let timeout_at = case.opened_at_ledger + StellarTalentsContract::ARBITRATION_TIMEOUT_LEDGERS;
 
     // One ledger before the timeout: auto-refund must not yet be claimable.
     env.ledger().with_mut(|l| {
@@ -14165,7 +14180,7 @@ fn test_arbitration_auto_refund_triggers_after_window_elapses() {
 #[test]
 fn test_arbitration_auto_refund_returns_fee_to_caller() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 7_500_000i128;
     let student = setup_arbitration(
@@ -14180,7 +14195,7 @@ fn test_arbitration_auto_refund_returns_fee_to_caller() {
     let balance_after_escalation = token_client.balance(&student);
 
     let case = client.get_arbitration_case(&student, &course_id).unwrap();
-    let timeout_at = case.opened_at_ledger + SorobanLardContract::ARBITRATION_TIMEOUT_LEDGERS;
+    let timeout_at = case.opened_at_ledger + StellarTalentsContract::ARBITRATION_TIMEOUT_LEDGERS;
 
     env.ledger().with_mut(|l| {
         l.sequence_number = timeout_at;
@@ -14202,7 +14217,7 @@ fn test_arbitration_auto_refund_returns_fee_to_caller() {
 #[test]
 fn test_arbitration_auto_refund_emits_event_with_correct_payload() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 3_000_000i128;
     let student = setup_arbitration(
@@ -14213,7 +14228,7 @@ fn test_arbitration_auto_refund_emits_event_with_correct_payload() {
     client.escalate_to_arbitration(&student, &course_id);
 
     let case = client.get_arbitration_case(&student, &course_id).unwrap();
-    let timeout_at = case.opened_at_ledger + SorobanLardContract::ARBITRATION_TIMEOUT_LEDGERS;
+    let timeout_at = case.opened_at_ledger + StellarTalentsContract::ARBITRATION_TIMEOUT_LEDGERS;
 
     env.ledger().with_mut(|l| {
         l.sequence_number = timeout_at;
@@ -14248,7 +14263,7 @@ fn test_arbitration_auto_refund_emits_event_with_correct_payload() {
 #[test]
 fn test_process_refund_archives_enrollment_to_history() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -14327,7 +14342,7 @@ mod invariants {
     #[test]
     fn test_invariant_inv01_enrollment_payment_is_fully_accounted() {
         let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
         let token_client = token::Client::new(&env, &token_id);
 
         let student = Address::generate(&env);
@@ -14363,7 +14378,7 @@ mod invariants {
     #[should_panic(expected = "already enrolled in this course")]
     fn test_invariant_inv02_no_double_enrollment() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -14381,7 +14396,7 @@ mod invariants {
     #[should_panic(expected = "student has not completed this course")]
     fn test_invariant_inv03_certificate_requires_completion() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -14408,7 +14423,7 @@ mod invariants {
     #[test]
     fn test_invariant_inv04_finalised_revocation_is_permanent() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -14459,7 +14474,7 @@ mod invariants {
     #[test]
     fn test_invariant_inv05_effective_fee_never_exceeds_payment() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         client.set_fee_config(&admin, &token_id, &10_000u32);
         client.set_risk_config_enabled(&admin, &true);
@@ -14480,7 +14495,7 @@ mod invariants {
     #[should_panic(expected = "insufficient earnings balance")]
     fn test_invariant_inv06_cannot_withdraw_more_than_earned() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -14498,7 +14513,7 @@ mod invariants {
     #[test]
     fn test_invariant_inv06_withdrawal_pays_exactly_credited_balance() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
         let token_client = token::Client::new(&env, &token_id);
 
         let student = Address::generate(&env);
@@ -14522,7 +14537,7 @@ mod invariants {
     #[test]
     fn test_invariant_inv07_arbitration_fee_custody_is_conserved() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
         let token_client = token::Client::new(&env, &token_id);
 
         let fee_per_case = 5_000_000i128;
@@ -14553,7 +14568,7 @@ mod invariants {
     #[should_panic(expected = "arbitration case is not open")]
     fn test_invariant_inv07_arbitration_case_resolves_once() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = setup_arbitration(
             &env, &client, &token_id, &admin, &instructor, "COURSE-INV-07B", 5_000_000,
@@ -14586,7 +14601,7 @@ mod invariants {
     #[should_panic(expected = "unauthorized: requires both admin signatures")]
     fn test_invariant_inv08_multisig_rejects_same_admin_twice() {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         token::StellarAssetClient::new(&env, &token_id).mint(&contract_id, &1_000_000_000);
         let destination = Address::generate(&env);
@@ -14599,7 +14614,7 @@ mod invariants {
     #[should_panic(expected = "upgrade time-lock has not elapsed")]
     fn test_invariant_inv09_upgrade_blocked_before_timelock() {
         let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
         let pending = client.get_pending_upgrade().unwrap();
@@ -14615,12 +14630,12 @@ mod invariants {
     #[should_panic(expected = "upgrade time-lock is below the minimum allowed")]
     fn test_invariant_inv09_timelock_cannot_be_set_below_floor() {
         let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         client.set_upgrade_timelock(
             &admin,
             &sec_admin,
-            &(SorobanLardContract::MIN_UPGRADE_TIMELOCK_LEDGERS - 1),
+            &(StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS - 1),
         );
     }
 
@@ -14630,7 +14645,7 @@ mod invariants {
     #[should_panic(expected = "contract already initialized")]
     fn test_invariant_inv10_init_only_once() {
         let (env, contract_id, _token_id, admin, sec_admin, treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         client.init(
             &admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32,
@@ -14738,7 +14753,7 @@ impl NonStandardToken {
 /// Register a `NonStandardToken`, approve it, and fund `student`.
 fn setup_non_standard_token<'a>(
     env: &'a Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     admin: &Address,
     student: &Address,
     amount: i128,
@@ -14762,7 +14777,7 @@ fn setup_non_standard_token<'a>(
 #[test]
 fn test_enroll_rolls_back_when_second_split_transfer_fails() {
     let (env, contract_id, _sac_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let funded = 1_000_000_000i128;
@@ -14832,7 +14847,7 @@ fn test_enroll_rolls_back_when_second_split_transfer_fails() {
 #[test]
 fn test_instructor_payment_credited_in_same_enroll_transaction() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -14892,7 +14907,7 @@ fn test_instructor_payment_credited_in_same_enroll_transaction() {
 #[test]
 fn test_enroll_has_no_intermediate_escrow_holder() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -14946,7 +14961,7 @@ fn test_enroll_has_no_intermediate_escrow_holder() {
 #[test]
 fn test_reconciliation_instructor_earnings_match_contract_balance() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
     let asset_client = token::StellarAssetClient::new(&env, &token_id);
 
@@ -15031,7 +15046,7 @@ fn test_reconciliation_instructor_earnings_match_contract_balance() {
 #[should_panic(expected = "token transfer amount mismatch")]
 fn test_enroll_rejects_fee_on_transfer_token() {
     let (env, contract_id, _sac_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let (token_id, token) =
@@ -15052,7 +15067,7 @@ fn test_enroll_rejects_fee_on_transfer_token() {
 #[test]
 fn test_withdraw_earnings_with_fee_on_transfer_token_underpays_instructor() {
     let (env, contract_id, _sac_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let (token_id, token) =
@@ -15085,7 +15100,7 @@ fn test_withdraw_earnings_with_fee_on_transfer_token_underpays_instructor() {
 #[test]
 fn test_registry_lists_each_instructor_once() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let other = Address::generate(&env);
 
     register_and_approve_course(
@@ -15118,7 +15133,7 @@ fn test_registry_lists_each_instructor_once() {
 #[test]
 fn test_transferee_is_listed_once_on_first_registration() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let transferee = Address::generate(&env);
 
     register_and_approve_course(
@@ -15167,7 +15182,7 @@ fn test_transferee_is_listed_once_on_first_registration() {
 #[test]
 fn test_pre_upgrade_instructor_is_not_relisted_without_lookup_key() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -15217,12 +15232,12 @@ fn test_pre_upgrade_instructor_is_not_relisted_without_lookup_key() {
 #[ignore]
 fn bench_batch_enroll_at_max_batch_size() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000_000);
 
-    let batch_size = SorobanLardContract::MAX_BATCH_SIZE;
+    let batch_size = StellarTalentsContract::MAX_BATCH_SIZE;
     let mut course_ids = soroban_sdk::Vec::new(&env);
     for i in 0..batch_size {
         let course_id = format!("BENCH-COURSE-{i}");
@@ -15262,7 +15277,7 @@ fn bench_batch_enroll_at_max_batch_size() {
 #[test]
 fn test_issue245_re_enroll_preserves_history_two_attempts() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15310,7 +15325,7 @@ fn test_issue245_re_enroll_preserves_history_two_attempts() {
 #[should_panic(expected = "student is blocked")]
 fn test_issue245_re_enroll_blocked_student_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15341,7 +15356,7 @@ fn test_issue245_re_enroll_blocked_student_rejected() {
 #[test]
 fn test_issue246_request_refund_at_edge_boundaries() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -15370,7 +15385,7 @@ fn test_issue246_request_refund_at_edge_boundaries() {
 #[should_panic(expected = "refund window has expired")]
 fn test_issue246_request_refund_at_window_ledger_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -15399,7 +15414,7 @@ fn test_issue246_request_refund_at_window_ledger_rejected() {
 #[should_panic(expected = "student is blocked and cannot request refunds")]
 fn test_issue246_blocked_student_cannot_request_refund() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -15424,7 +15439,7 @@ fn test_issue246_blocked_student_cannot_request_refund() {
 #[test]
 fn test_issue246_process_refund_reverses_splits() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -15457,7 +15472,7 @@ fn test_issue246_process_refund_reverses_splits() {
 #[should_panic(expected = "unauthorized")]
 fn test_issue247_update_content_hash_unauthorized_caller() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let attacker = Address::generate(&env);
     let new_hash = BytesN::from_array(&env, &[0xAAu8; 32]);
@@ -15480,7 +15495,7 @@ fn test_issue247_update_content_hash_unauthorized_caller() {
 #[should_panic(expected = "cannot update content hash of an archived course")]
 fn test_issue247_update_content_hash_archived_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_hash = BytesN::from_array(&env, &[0xBBu8; 32]);
     let course_id = String::from_str(&env, "COURSE-247B");
@@ -15504,7 +15519,7 @@ fn test_issue247_update_content_hash_archived_course() {
 #[should_panic(expected = "content_hash cannot be all zero bytes")]
 fn test_issue247_update_content_hash_all_zero_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let zero_hash = BytesN::from_array(&env, &[0u8; 32]);
 
@@ -15529,7 +15544,7 @@ fn test_issue247_update_content_hash_all_zero_rejected() {
 #[test]
 fn test_issue241_list_courses_paging() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     for i in 0..60 {
         let course_id = format!("PAGE-{:03}", i);
@@ -15559,7 +15574,7 @@ fn test_issue241_list_courses_paging() {
 #[should_panic(expected = "unauthorized")]
 fn test_issue239_get_certificate_third_party_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let third_party = Address::generate(&env);
@@ -15594,7 +15609,7 @@ fn test_issue239_get_certificate_third_party_rejected() {
 #[test]
 fn test_issue250_challenge_revocation_timing() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15631,7 +15646,7 @@ fn test_issue250_challenge_revocation_timing() {
 #[should_panic(expected = "revocation challenge period has expired")]
 fn test_issue250_challenge_revocation_after_deadline() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15669,7 +15684,7 @@ fn test_issue250_challenge_revocation_after_deadline() {
 #[test]
 fn test_issue251_bulk_revoke_counts() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student1 = Address::generate(&env);
     let student2 = Address::generate(&env);
@@ -15724,7 +15739,7 @@ fn test_issue251_bulk_revoke_counts() {
 #[test]
 fn test_issue248_categories_boundaries() {
     let (env, contract_id, token_id, instructor, _sec_admin, _treasury, _admin) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let mut cats = soroban_sdk::Vec::new(&env);
     for i in 0..10 {
@@ -15746,7 +15761,7 @@ fn test_issue248_categories_boundaries() {
 #[should_panic(expected = "register_course: too many categories")]
 fn test_issue248_categories_too_many() {
     let (env, contract_id, token_id, instructor, _sec_admin, _treasury, _admin) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let mut cats = soroban_sdk::Vec::new(&env);
     for i in 0..11 {
@@ -15767,7 +15782,7 @@ fn test_issue248_categories_too_many() {
 #[test]
 fn test_issue367_get_course_returns_registered_categories() {
     let (env, contract_id, token_id, instructor, _sec_admin, _treasury, _admin) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let mut cats = soroban_sdk::Vec::new(&env);
     cats.push_back(String::from_str(&env, "programming"));
@@ -15800,7 +15815,7 @@ fn test_issue367_get_course_returns_registered_categories() {
 #[test]
 fn test_issue367_get_course_empty_categories() {
     let (env, contract_id, token_id, instructor, _sec_admin, _treasury, _admin) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let cats = soroban_sdk::Vec::new(&env);
     let course_id = String::from_str(&env, "CAT367EMPTY");
@@ -15823,7 +15838,7 @@ fn test_issue367_get_course_empty_categories() {
 #[should_panic(expected = "register_course: category name too long")]
 fn test_issue248_category_too_long() {
     let (env, contract_id, token_id, instructor, _sec_admin, _treasury, _admin) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let long_cat = "a".repeat(65);
     let mut cats = soroban_sdk::Vec::new(&env);
@@ -15843,7 +15858,7 @@ fn test_issue248_category_too_long() {
 #[test]
 fn test_issue249_prerequisites() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15902,7 +15917,7 @@ fn test_issue249_prerequisites() {
 #[test]
 fn test_issue244_batch_enroll() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15930,7 +15945,7 @@ fn test_issue244_batch_enroll() {
 #[should_panic(expected = "course not found")]
 fn test_issue244_batch_enroll_with_missing_course_aborts() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
@@ -15954,7 +15969,7 @@ fn test_issue244_batch_enroll_with_missing_course_aborts() {
 #[should_panic(expected = "batch size exceeds maximum")]
 fn test_issue244_batch_enroll_too_large() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     let mut courses = soroban_sdk::Vec::new(&env);
@@ -15968,7 +15983,7 @@ fn test_issue244_batch_enroll_too_large() {
 #[should_panic(expected = "frozen instructor cannot register course")]
 fn test_issue242_frozen_instructor_cannot_register() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.freeze_instructor(&admin, &instructor);
     client.register_course(
         &instructor,
@@ -15985,7 +16000,7 @@ fn test_issue242_frozen_instructor_cannot_register() {
 #[test]
 fn test_issue242_freeze_pauses_active_courses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -16008,7 +16023,7 @@ fn test_issue242_freeze_pauses_active_courses() {
 #[test]
 fn test_enroll_zero_price_skips_payment_split_and_transfers() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     // Configure every fee input that could feed the payment split at its
@@ -16070,7 +16085,7 @@ fn test_enroll_zero_price_skips_payment_split_and_transfers() {
 #[test]
 fn test_refund_zero_price_enrollment_moves_no_tokens() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     register_and_approve_course(
@@ -16111,7 +16126,7 @@ fn test_refund_zero_price_enrollment_moves_no_tokens() {
 fn setup_uninitialized() -> (Env, Address) {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     (env, contract_id)
 }
 
@@ -16119,7 +16134,7 @@ fn setup_uninitialized() -> (Env, Address) {
 #[should_panic(expected = "treasury cannot be the contract address")]
 fn test_init_rejects_contract_as_treasury() {
     let (env, contract_id) = setup_uninitialized();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &Address::generate(&env),
         &Address::generate(&env),
@@ -16135,7 +16150,7 @@ fn test_init_rejects_contract_as_treasury() {
 #[should_panic(expected = "admin cannot be the contract address")]
 fn test_init_rejects_contract_as_admin() {
     let (env, contract_id) = setup_uninitialized();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &contract_id,
         &Address::generate(&env),
@@ -16151,7 +16166,7 @@ fn test_init_rejects_contract_as_admin() {
 #[should_panic(expected = "secondary_admin cannot be the contract address")]
 fn test_init_rejects_contract_as_secondary_admin() {
     let (env, contract_id) = setup_uninitialized();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(
         &Address::generate(&env),
         &contract_id,
@@ -16167,7 +16182,7 @@ fn test_init_rejects_contract_as_secondary_admin() {
 #[should_panic(expected = "token cannot be the contract address")]
 fn test_add_approved_token_rejects_contract_address() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.add_approved_token(&admin, &contract_id);
 }
 
@@ -16175,7 +16190,7 @@ fn test_add_approved_token_rejects_contract_address() {
 #[should_panic(expected = "treasury cannot be the contract address")]
 fn test_update_treasury_rejects_contract_address() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.update_treasury(&admin, &sec_admin, &contract_id);
 }
 
@@ -16183,7 +16198,7 @@ fn test_update_treasury_rejects_contract_address() {
 #[should_panic(expected = "admin cannot be the contract address")]
 fn test_transfer_admin_rejects_contract_as_new_admin() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.transfer_admin(&admin, &sec_admin, &contract_id, &Address::generate(&env));
 }
 
@@ -16191,7 +16206,7 @@ fn test_transfer_admin_rejects_contract_as_new_admin() {
 #[should_panic(expected = "secondary_admin cannot be the contract address")]
 fn test_transfer_admin_rejects_contract_as_new_secondary_admin() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.transfer_admin(&admin, &sec_admin, &Address::generate(&env), &contract_id);
 }
 
@@ -16199,7 +16214,7 @@ fn test_transfer_admin_rejects_contract_as_new_secondary_admin() {
 #[should_panic(expected = "approver cannot be the contract address")]
 fn test_add_approver_rejects_contract_address() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.add_approver(&admin, &contract_id);
 }
 
@@ -16207,7 +16222,7 @@ fn test_add_approver_rejects_contract_address() {
 #[should_panic(expected = "withdraw_tokens: destination cannot be the contract address")]
 fn test_withdraw_tokens_rejects_contract_as_destination() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     token::StellarAssetClient::new(&env, &token_id).mint(&contract_id, &1_000_000i128);
     client.withdraw_tokens(&admin, &sec_admin, &token_id, &1_000_000i128, &contract_id);
 }
@@ -16219,7 +16234,7 @@ fn test_withdraw_tokens_rejects_contract_as_destination() {
 #[test]
 fn test_cancel_upgrade_accepts_admins_in_either_order() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.cancel_upgrade(&sec_admin, &admin);
@@ -16229,7 +16244,7 @@ fn test_cancel_upgrade_accepts_admins_in_either_order() {
 #[test]
 fn test_cancel_upgrade_rejects_single_admin_signing_twice() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     // A single admin cannot cancel unilaterally by passing itself twice.
@@ -16239,7 +16254,7 @@ fn test_cancel_upgrade_rejects_single_admin_signing_twice() {
 #[test]
 fn test_cancel_upgrade_requires_auth_from_both_admins() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
 
@@ -16339,7 +16354,7 @@ mod negative_balance_token {
 #[test]
 fn test_add_approved_token_accepts_conforming_token() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_token = env
         .register_stellar_asset_contract_v2(Address::generate(&env))
@@ -16356,7 +16371,7 @@ fn test_add_approved_token_accepts_conforming_token() {
 #[should_panic(expected = "invalid token: decimals() call failed")]
 fn test_add_approved_token_rejects_non_contract_address() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.add_approved_token(&admin, &Address::generate(&env));
 }
@@ -16365,7 +16380,7 @@ fn test_add_approved_token_rejects_non_contract_address() {
 #[should_panic(expected = "invalid token: decimals() call failed")]
 fn test_add_approved_token_rejects_contract_without_token_interface() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let not_a_token = env.register(not_a_token::NotATokenContract, ());
     client.add_approved_token(&admin, &not_a_token);
@@ -16375,7 +16390,7 @@ fn test_add_approved_token_rejects_contract_without_token_interface() {
 #[should_panic(expected = "invalid token: decimal precision must be 7 (found 18)")]
 fn test_add_approved_token_rejects_wrong_decimals() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let bad_token = env.register(wrong_decimals_token::WrongDecimalsToken, ());
     client.add_approved_token(&admin, &bad_token);
@@ -16385,7 +16400,7 @@ fn test_add_approved_token_rejects_wrong_decimals() {
 #[should_panic(expected = "invalid token: balance() call failed")]
 fn test_add_approved_token_rejects_trapping_balance() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let bad_token = env.register(broken_balance_token::BrokenBalanceToken, ());
     client.add_approved_token(&admin, &bad_token);
@@ -16395,7 +16410,7 @@ fn test_add_approved_token_rejects_trapping_balance() {
 #[should_panic(expected = "invalid token: balance() returned a negative amount")]
 fn test_add_approved_token_rejects_negative_balance() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let bad_token = env.register(negative_balance_token::NegativeBalanceToken, ());
     client.add_approved_token(&admin, &bad_token);
@@ -16418,7 +16433,7 @@ fn test_add_approved_token_rejects_negative_balance() {
 /// `update_current_contract_wasm`, this replaces only the executable and
 /// keeps all instance and persistent storage written before the swap.
 fn simulate_upgrade(env: &Env, contract_id: &Address) {
-    env.register_at(contract_id, SorobanLardContract, ());
+    env.register_at(contract_id, StellarTalentsContract, ());
 }
 
 #[test]
@@ -16426,7 +16441,7 @@ fn test_records_deserialize_unchanged_after_simulated_upgrade() {
     use soroban_sdk::xdr::ToXdr;
 
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -16469,7 +16484,7 @@ fn test_records_deserialize_unchanged_after_simulated_upgrade() {
     let certificate_before = client.get_certificate(&student, &cert_id).to_xdr(&env);
 
     simulate_upgrade(&env, &contract_id);
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // The "new" code must decode the same records into identical values.
     assert_eq!(
@@ -16491,7 +16506,7 @@ fn test_records_deserialize_unchanged_after_simulated_upgrade() {
     assert_eq!(client.has_completed(&student, &course_id), Some(true));
     assert_eq!(
         client.get_storage_schema_version(),
-        SorobanLardContract::STORAGE_SCHEMA_VERSION
+        StellarTalentsContract::STORAGE_SCHEMA_VERSION
     );
 }
 
@@ -16574,11 +16589,11 @@ fn test_struct_gaining_option_field_breaks_unmigrated_records() {
 #[test]
 fn test_storage_schema_version_defaults_to_current() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(
         client.get_storage_schema_version(),
-        SorobanLardContract::STORAGE_SCHEMA_VERSION
+        StellarTalentsContract::STORAGE_SCHEMA_VERSION
     );
 }
 
@@ -16586,7 +16601,7 @@ fn test_storage_schema_version_defaults_to_current() {
 #[should_panic(expected = "storage already at current schema version")]
 fn test_migrate_rejected_when_already_current() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.migrate(&admin, &sec_admin);
 }
@@ -16595,7 +16610,7 @@ fn test_migrate_rejected_when_already_current() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_migrate_unauthorized_fails() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let random = Address::generate(&env);
     client.migrate(&admin, &random);
@@ -16616,7 +16631,7 @@ fn test_migrate_unauthorized_fails() {
 #[should_panic(expected = "storage already at current schema version")]
 fn test_migrate_panics_on_repeated_call_when_schema_already_current() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // The contract starts with the schema already at STORAGE_SCHEMA_VERSION
     // (the initial version equals the current version, so no migration step
@@ -16632,14 +16647,14 @@ fn test_migrate_panics_on_repeated_call_when_schema_already_current() {
 #[should_panic(expected = "storage already at current schema version")]
 fn test_migrate_panics_on_repeated_call_after_manual_version_advance() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Explicitly write the current schema version into storage to simulate
     // a state where a previous successful migration has already run.
     env.as_contract(&contract_id, || {
         env.storage()
             .instance()
-            .set(&DataKey2::StorageSchemaVersion, &SorobanLardContract::STORAGE_SCHEMA_VERSION);
+            .set(&DataKey2::StorageSchemaVersion, &StellarTalentsContract::STORAGE_SCHEMA_VERSION);
     });
 
     // A repeated migrate() call must be rejected.
@@ -16649,7 +16664,7 @@ fn test_migrate_panics_on_repeated_call_after_manual_version_advance() {
 #[test]
 fn test_current_wasm_hash_none_before_first_upgrade() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert_eq!(client.get_current_wasm_hash(), None);
 }
@@ -16663,7 +16678,7 @@ fn test_current_wasm_hash_none_before_first_upgrade() {
 #[test]
 fn test_course_registered_event_payload() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = client.register_course(
         &instructor,
@@ -16713,7 +16728,7 @@ fn test_course_registered_event_payload() {
 #[test]
 fn test_dispute_escalated_event_payload() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let fee_per_case = 5_000_000i128;
     let course_id_str = "COURSE-ARB-324";
@@ -16772,7 +16787,7 @@ fn test_dispute_escalated_event_payload() {
 #[should_panic(expected = "course has reached maximum certificate issuance limit")]
 fn test_issue_certificate_enforces_max_certificates_cap() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id_str = "COURSE-CAP-321";
     register_and_approve_course(
@@ -16827,7 +16842,7 @@ fn test_issue_certificate_enforces_max_certificates_cap() {
 #[test]
 fn test_course_certificates_index_grows_per_issuance() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id_str = "COURSE-IDX-320";
     register_and_approve_course(
@@ -16900,7 +16915,7 @@ mod issues_349;
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_transfer_admin_rejects_single_caller_passed_twice() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Passing the same caller twice must be rejected even though it is a
     // real admin — both signatures must come from distinct admin1/admin2.
     let new_admin = Address::generate(&env);
@@ -16911,7 +16926,7 @@ fn test_transfer_admin_rejects_single_caller_passed_twice() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_transfer_admin_rejects_non_admin_second_caller() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // admin1 is the real admin, but admin2 is an unrelated address instead
     // of the secondary admin — must be rejected.
     let random = Address::generate(&env);
@@ -16922,7 +16937,7 @@ fn test_transfer_admin_rejects_non_admin_second_caller() {
 #[test]
 fn test_transfer_admin_succeeds_with_both_signatures_either_order() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // admin1 = secondary_admin, admin2 = admin — order must not matter as
     // long as both real admins are present.
     let new_admin = Address::generate(&env);
@@ -16937,7 +16952,7 @@ fn test_transfer_admin_succeeds_with_both_signatures_either_order() {
 #[test]
 fn test_pause_course_by_instructor_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-BY-INSTRUCTOR");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-BY-INSTRUCTOR", 100_000_000,
@@ -16949,7 +16964,7 @@ fn test_pause_course_by_instructor_succeeds() {
 #[test]
 fn test_pause_course_by_admin_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-BY-ADMIN");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-BY-ADMIN", 100_000_000,
@@ -16964,7 +16979,7 @@ fn test_pause_course_by_admin_succeeds() {
 #[should_panic(expected = "unauthorized")]
 fn test_pause_course_by_unrelated_caller_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-UNRELATED");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-UNRELATED", 100_000_000,
@@ -16979,7 +16994,7 @@ fn test_pause_course_by_unrelated_caller_rejected() {
 #[test]
 fn test_unpause_course_by_instructor_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-BY-INSTRUCTOR");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-BY-INSTRUCTOR", 100_000_000,
@@ -16992,7 +17007,7 @@ fn test_unpause_course_by_instructor_succeeds() {
 #[test]
 fn test_unpause_course_by_admin_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-BY-ADMIN");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-BY-ADMIN", 100_000_000,
@@ -17006,7 +17021,7 @@ fn test_unpause_course_by_admin_succeeds() {
 #[should_panic(expected = "unauthorized")]
 fn test_unpause_course_by_unrelated_caller_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-UNRELATED");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-UNRELATED", 100_000_000,
@@ -17019,7 +17034,7 @@ fn test_unpause_course_by_unrelated_caller_rejected() {
 #[should_panic(expected = "instructor is frozen")]
 fn test_unpause_course_by_frozen_instructor_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-FROZEN");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-FROZEN", 100_000_000,
@@ -17034,7 +17049,7 @@ fn test_unpause_course_by_frozen_instructor_rejected() {
 #[test]
 fn test_unpause_course_by_admin_overrides_frozen_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-FROZEN-ADMIN");
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-FROZEN-ADMIN", 100_000_000,
@@ -17051,7 +17066,7 @@ fn test_unpause_course_by_admin_overrides_frozen_instructor() {
 #[test]
 fn test_enroll_unlimited_capacity_allows_many_students() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // max_capacity = None means unlimited.
     client.register_course(
         &instructor,
@@ -17080,7 +17095,7 @@ fn test_enroll_unlimited_capacity_allows_many_students() {
 #[test]
 fn test_enroll_after_capacity_raised_via_update_course_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-CAP-RAISED");
     client.register_course(
         &instructor,
@@ -17110,7 +17125,7 @@ fn test_enroll_after_capacity_raised_via_update_course_succeeds() {
 #[test]
 fn test_enroll_after_clear_max_capacity_succeeds_beyond_old_cap() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-CAP-CLEARED");
     client.register_course(
         &instructor,
@@ -17142,7 +17157,7 @@ fn test_enroll_after_clear_max_capacity_succeeds_beyond_old_cap() {
 #[should_panic(expected = "course has reached maximum enrollment capacity")]
 fn test_batch_enroll_rejects_when_one_course_at_capacity() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let full_course_id = String::from_str(&env, "COURSE-CAP-BATCH-FULL");
     client.register_course(
         &instructor,
@@ -17185,14 +17200,14 @@ mod issues_350_353;
 #[test]
 fn test_get_platform_fee_admin_can_read() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     assert_eq!(client.get_platform_fee(&admin), 20);
 }
 #[test]
 #[should_panic(expected = "unauthorized: get_platform_fee - caller is not admin")]
 fn test_get_platform_fee_non_admin_rejected() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.get_platform_fee(&instructor);
 }
 // ============================================================
@@ -17201,7 +17216,7 @@ fn test_get_platform_fee_non_admin_rejected() {
 #[test]
 fn test_archive_course_sets_archived_at_ledger_to_current_ledger() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -17232,7 +17247,7 @@ fn test_archive_course_sets_archived_at_ledger_to_current_ledger() {
 #[test]
 fn test_get_course_returns_archived_at_ledger() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -17265,7 +17280,7 @@ fn test_get_course_returns_archived_at_ledger() {
 #[test]
 fn test_update_refund_window_shorter_window_refund_within_succeeds() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17295,7 +17310,7 @@ fn test_update_refund_window_shorter_window_refund_within_succeeds() {
 #[should_panic(expected = "refund window has expired")]
 fn test_update_refund_window_shorter_window_refund_outside_panics() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17321,7 +17336,7 @@ fn test_update_refund_window_shorter_window_refund_outside_panics() {
 #[test]
 fn test_update_refund_window_preexisting_enrollment_keeps_enrollment_time_window() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17352,7 +17367,7 @@ fn test_update_refund_window_preexisting_enrollment_keeps_enrollment_time_window
 #[test]
 fn test_propose_upgrade_effective_ledger_uses_min_timelock() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let current_ledger = env.ledger().sequence();
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
@@ -17360,14 +17375,14 @@ fn test_propose_upgrade_effective_ledger_uses_min_timelock() {
     assert_eq!(pending.proposed_at_ledger, current_ledger);
     assert_eq!(
         pending.effective_ledger,
-        current_ledger + SorobanLardContract::MIN_UPGRADE_TIMELOCK_LEDGERS
+        current_ledger + StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS
     );
 }
 #[test]
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_upgrade_contract_one_ledger_before_effective_ledger_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
     let effective_ledger = client.get_pending_upgrade().unwrap().effective_ledger;
@@ -17383,7 +17398,7 @@ fn test_upgrade_contract_at_effective_ledger_passes_timelock() {
     // reaches the host's Wasm-swap, which panics only because the hash was
     // never uploaded in native unit tests.
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
     let effective_ledger = client.get_pending_upgrade().unwrap().effective_ledger;
@@ -17396,7 +17411,7 @@ fn test_upgrade_contract_at_effective_ledger_passes_timelock() {
 #[should_panic]
 fn test_upgrade_contract_after_effective_ledger_passes_timelock() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let wasm_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &wasm_hash);
     let effective_ledger = client.get_pending_upgrade().unwrap().effective_ledger;
@@ -17409,7 +17424,7 @@ fn test_upgrade_contract_after_effective_ledger_passes_timelock() {
 #[test]
 fn test_is_enrolled_true_after_enroll() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17428,7 +17443,7 @@ fn test_is_enrolled_true_after_enroll() {
 #[test]
 fn test_is_enrolled_false_for_never_enrolled() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17446,7 +17461,7 @@ fn test_is_enrolled_false_for_never_enrolled() {
 #[test]
 fn test_is_enrolled_false_after_refund() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -17470,7 +17485,7 @@ fn test_is_enrolled_false_after_refund() {
 #[test]
 fn test_has_completed_false_for_enrolled_not_completed_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -17490,7 +17505,7 @@ fn test_has_completed_false_for_enrolled_not_completed_student() {
 #[test]
 fn test_has_completed_true_after_mark_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -17517,7 +17532,7 @@ fn test_has_completed_true_after_mark_completed() {
 #[test]
 fn test_total_earned_increments_per_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let price: i128 = 1_000_000_000;
     let course_id = String::from_str(&env, "COURSE-EARNED-001");
     register_and_approve_course(
@@ -17555,7 +17570,7 @@ fn test_total_earned_increments_per_enrollment() {
 #[test]
 fn test_total_earned_unaffected_by_refund() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let price: i128 = 1_000_000_000;
     let course_id = String::from_str(&env, "COURSE-EARNED-REFUND");
     register_and_approve_course(
@@ -17584,7 +17599,7 @@ fn test_total_earned_unaffected_by_refund() {
 #[test]
 fn test_get_enrollment_certificate_issued_false_before_issue_certificate() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     let course_id = String::from_str(&env, "COURSE-CERT-FLAG-001");
@@ -17612,7 +17627,7 @@ fn test_get_enrollment_certificate_issued_false_before_issue_certificate() {
 #[test]
 fn test_get_enrollment_certificate_issued_true_after_issue_certificate() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     let course_id = String::from_str(&env, "COURSE-CERT-FLAG-002");
@@ -17655,7 +17670,7 @@ fn test_get_enrollment_certificate_issued_true_after_issue_certificate() {
 #[test]
 fn test_instructor_can_register_up_to_max_courses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.update_max_courses_limit(&admin, &3u32);
     for i in 0..3u32 {
         let course_id = match i {
@@ -17680,7 +17695,7 @@ fn test_instructor_can_register_up_to_max_courses() {
 #[should_panic(expected = "instructor has reached the maximum number of course registrations")]
 fn test_registering_one_over_max_courses_panics() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.update_max_courses_limit(&admin, &2u32);
     for i in 0..3u32 {
         let course_id = match i {
@@ -17703,7 +17718,7 @@ fn test_registering_one_over_max_courses_panics() {
 #[test]
 fn test_course_limit_is_per_instructor() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let other_instructor = Address::generate(&env);
     client.update_max_courses_limit(&admin, &2u32);
     for i in 0..2u32 {
@@ -17745,7 +17760,7 @@ fn test_course_limit_is_per_instructor() {
 #[test]
 fn test_get_enrollment_enrolled_at_ledger_matches_current_ledger() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
     register_and_approve_course(
@@ -17772,7 +17787,7 @@ fn test_get_enrollment_enrolled_at_ledger_matches_current_ledger() {
 #[test]
 fn test_re_enroll_updates_enrolled_at_ledger() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &10_000_000_000);
     register_and_approve_course(
@@ -17832,7 +17847,7 @@ fn test_re_enroll_updates_enrolled_at_ledger() {
 #[test]
 fn test_get_enrollment_access_control_student_admin_third_party() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let peer_student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
@@ -17921,7 +17936,7 @@ fn test_get_enrollment_access_control_student_admin_third_party() {
 fn test_get_course_returns_archived_record_via_archived_key() {
     use soroban_sdk::xdr::ToXdr;
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-ARCH-317");
     register_and_approve_course(
         &env,
@@ -17992,7 +18007,7 @@ fn test_get_course_returns_archived_record_via_archived_key() {
 #[test]
 fn test_arbitration_resolved_event_for_student_outcome() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
         &env,
@@ -18066,7 +18081,7 @@ fn test_arbitration_resolved_event_for_student_outcome() {
 #[test]
 fn test_arbitration_resolved_event_for_instructor_outcome() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
         &env,
@@ -18127,7 +18142,7 @@ fn test_arbitration_resolved_event_for_instructor_outcome() {
 #[test]
 fn test_get_storage_schema_version_returns_initial_value_before_migration() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // The version key is never written by init(); its absence is what makes
     // the getter report the initial value via `unwrap_or`.
     let version_key_present = env.as_contract(&contract_id, || {
@@ -18142,7 +18157,7 @@ fn test_get_storage_schema_version_returns_initial_value_before_migration() {
     // The getter therefore returns the initial version, not a stored one.
     assert_eq!(
         client.get_storage_schema_version(),
-        SorobanLardContract::STORAGE_SCHEMA_VERSION_INITIAL,
+        StellarTalentsContract::STORAGE_SCHEMA_VERSION_INITIAL,
         "a fresh deployment must report the initial schema version"
     );
     // Today the initial and deployed versions coincide, so the existing
@@ -18150,8 +18165,8 @@ fn test_get_storage_schema_version_returns_initial_value_before_migration() {
     // *initial* value so a future bump (INITIAL < CURRENT) keeps the default
     // readable and distinguishable from an upgraded deployment.
     assert_eq!(
-        SorobanLardContract::STORAGE_SCHEMA_VERSION_INITIAL,
-        SorobanLardContract::STORAGE_SCHEMA_VERSION,
+        StellarTalentsContract::STORAGE_SCHEMA_VERSION_INITIAL,
+        StellarTalentsContract::STORAGE_SCHEMA_VERSION,
     );
 }
 
@@ -18214,7 +18229,7 @@ fn test_singleton_config_keys_use_instance_storage() {
 #[test]
 fn test_per_entity_record_keys_use_persistent_storage() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18255,7 +18270,7 @@ fn test_per_entity_record_keys_use_persistent_storage() {
 #[test]
 fn test_total_active_enrollments_increments_by_exactly_two_for_two_students() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18277,7 +18292,7 @@ fn test_total_active_enrollments_increments_by_exactly_two_for_two_students() {
 #[test]
 fn test_total_active_enrollments_refund_decrements_by_exactly_one() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18303,7 +18318,7 @@ fn test_total_active_enrollments_refund_decrements_by_exactly_one() {
 #[test]
 fn test_total_active_enrollments_unchanged_by_bulk_revoke() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18334,7 +18349,7 @@ fn test_total_active_enrollments_unchanged_by_bulk_revoke() {
 #[test]
 fn test_data_key2_write_does_not_overwrite_data_key_entries() {
     let env = Env::default();
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let id = String::from_str(&env, "COLLIDE-001");
     let addr = Address::generate(&env);
     env.as_contract(&contract_id, || {
@@ -18368,7 +18383,7 @@ fn test_data_key2_write_does_not_overwrite_data_key_entries() {
 #[test]
 fn test_data_key2_read_after_data_key_write_returns_original_value() {
     let env = Env::default();
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let id = String::from_str(&env, "COLLIDE-002");
     let addr = Address::generate(&env);
     env.as_contract(&contract_id, || {
@@ -18407,7 +18422,7 @@ fn test_data_key2_read_after_data_key_write_returns_original_value() {
 #[test]
 fn test_mark_completed_emits_course_completed_with_course_id_and_student() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -18450,7 +18465,7 @@ fn test_mark_completed_emits_course_completed_with_course_id_and_student() {
 #[test]
 fn test_mark_completed_panic_for_non_enrolled_student_emits_no_course_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18477,7 +18492,7 @@ fn test_mark_completed_panic_for_non_enrolled_student_emits_no_course_completed(
 #[test]
 fn test_bulk_revoke_event_revoked_count_matches_newly_revoked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18526,7 +18541,7 @@ fn test_bulk_revoke_event_revoked_count_matches_newly_revoked() {
 #[test]
 fn test_bulk_revoke_event_ledger_matches_current_sequence() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18566,7 +18581,7 @@ fn test_bulk_revoke_event_ledger_matches_current_sequence() {
 #[test]
 fn test_bulk_revoke_event_admin_matches_calling_admin() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -18606,7 +18621,7 @@ fn test_bulk_revoke_event_admin_matches_calling_admin() {
 #[test]
 fn test_approve_course_emits_course_approved_with_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-EVT-APPROVED");
     client.register_course(
         &instructor,
@@ -18640,7 +18655,7 @@ fn test_approve_course_emits_course_approved_with_course_id() {
 #[test]
 fn test_approve_course_panic_for_non_pending_course_emits_no_course_approved() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-EVT-NOT-PENDING");
     client.register_course(
         &instructor,
@@ -18665,7 +18680,7 @@ fn test_approve_course_panic_for_non_pending_course_emits_no_course_approved() {
 #[test]
 fn test_migrate_emits_storage_migrated_with_versions_and_ledger() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Simulate storage written by an older schema so migrate() has work to do.
     env.as_contract(&contract_id, || {
         env.storage()
@@ -18687,7 +18702,7 @@ fn test_migrate_emits_storage_migrated_with_versions_and_ledger() {
         .try_into_val(&env)
         .unwrap();
     assert_eq!(from_version, 0);
-    assert_eq!(to_version, SorobanLardContract::STORAGE_SCHEMA_VERSION);
+    assert_eq!(to_version, StellarTalentsContract::STORAGE_SCHEMA_VERSION);
     assert_eq!(ev_admin1, admin);
     assert_eq!(ev_admin2, sec_admin);
     assert_eq!(ledger_sequence, expected_ledger);
@@ -18698,7 +18713,7 @@ fn test_migrate_emits_storage_migrated_with_versions_and_ledger() {
 #[test]
 fn test_transfer_admin_emits_admin_transferred_with_new_admin() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
     client.transfer_admin(&admin, &sec_admin, &new_admin, &new_sec);
@@ -18724,7 +18739,7 @@ fn test_transfer_admin_emits_admin_transferred_with_new_admin() {
 #[test]
 fn test_admin_transferred_not_emitted_when_transfer_panics() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // transfer_admin panics: proposed admins identical to current admins.
     let res = client.try_transfer_admin(&admin, &sec_admin, &admin, &sec_admin);
     assert!(res.is_err());
@@ -18744,7 +18759,7 @@ fn test_admin_transferred_not_emitted_when_transfer_panics() {
 #[test]
 fn test_pause_course_emits_course_paused_with_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-EV-PAUSE", 100_000_000,
     );
@@ -18761,7 +18776,7 @@ fn test_pause_course_emits_course_paused_with_course_id() {
 #[test]
 fn test_unpause_course_emits_course_unpaused_with_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-EV-UNPAUSE", 100_000_000,
     );
@@ -18779,7 +18794,7 @@ fn test_unpause_course_emits_course_unpaused_with_course_id() {
 #[test]
 fn test_pause_unpause_events_not_emitted_when_caller_unauthorized() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-EV-UNAUTH", 100_000_000,
     );
@@ -18799,7 +18814,7 @@ fn test_pause_unpause_events_not_emitted_when_caller_unauthorized() {
 #[test]
 fn test_archive_course_emits_course_archived_with_course_id() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-EV-ARCHIVE", 100_000_000,
     );
@@ -18817,7 +18832,7 @@ fn test_archive_course_emits_course_archived_with_course_id() {
 #[test]
 fn test_course_archived_not_emitted_when_archive_course_panics() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-EV-ARCHIVE-FAIL", 100_000_000,
     );
@@ -18834,7 +18849,7 @@ fn test_course_archived_not_emitted_when_archive_course_panics() {
 #[test]
 fn test_batch_enroll_free_courses_no_token_transfer() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let token_client = token::Client::new(&env, &token_id);
     let starting_balance = token_client.balance(&student);
@@ -18867,7 +18882,7 @@ fn test_batch_enroll_free_courses_no_token_transfer() {
 #[test]
 fn test_free_course_completion_requires_no_payment_but_still_tracked() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-FREE-COMPLETE", 0,
@@ -18891,7 +18906,7 @@ fn test_free_course_completion_requires_no_payment_but_still_tracked() {
 #[test]
 fn test_reject_course_transitions_pending_to_rejected() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-REJECT-FLOW");
     client.register_course(
         &instructor,
@@ -18915,7 +18930,7 @@ fn test_reject_course_transitions_pending_to_rejected() {
 #[should_panic(expected = "course is not pending approval")]
 fn test_reject_course_fails_if_not_pending() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // register_and_approve_course leaves the course Active, not Pending.
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-REJECT-NOTPENDING", 100_000_000,
@@ -18930,7 +18945,7 @@ fn test_reject_course_fails_if_not_pending() {
 #[should_panic(expected = "course is not pending approval")]
 fn test_rejected_course_cannot_be_rejected_again() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-REJECT-TWICE");
     client.register_course(
         &instructor,
@@ -18950,7 +18965,7 @@ fn test_rejected_course_cannot_be_rejected_again() {
 #[should_panic(expected = "course is not pending approval")]
 fn test_rejected_course_cannot_be_approved() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-REJECT-THEN-APPROVE");
     client.register_course(
         &instructor,
@@ -18970,7 +18985,7 @@ fn test_rejected_course_cannot_be_approved() {
 #[should_panic(expected = "course is not available for enrollment")]
 fn test_rejected_course_cannot_be_enrolled_in() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let course_id = String::from_str(&env, "COURSE-REJECT-ENROLL");
     client.register_course(
@@ -18995,7 +19010,7 @@ fn test_rejected_course_cannot_be_enrolled_in() {
 #[test]
 fn test_high_value_course_requires_two_different_admins() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.set_high_value_course_threshold(&admin, &50_000_000_000); // $5,000
     let course_id = String::from_str(&env, "COURSE-HIGHVALUE-1");
     client.register_course(
@@ -19027,7 +19042,7 @@ fn test_high_value_course_requires_two_different_admins() {
 #[should_panic(expected = "high_value_course_approval: same admin cannot double-sign")]
 fn test_high_value_course_same_admin_cannot_double_sign() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.set_high_value_course_threshold(&admin, &50_000_000_000);
     let course_id = String::from_str(&env, "COURSE-HIGHVALUE-DOUBLESIGN");
     client.register_course(
@@ -19051,7 +19066,7 @@ fn test_high_value_course_same_admin_cannot_double_sign() {
 #[test]
 fn test_course_below_high_value_threshold_approves_with_single_admin() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.set_high_value_course_threshold(&admin, &50_000_000_000);
     let course_id = String::from_str(&env, "COURSE-BELOW-THRESHOLD");
     client.register_course(
@@ -19078,7 +19093,7 @@ fn test_course_below_high_value_threshold_approves_with_single_admin() {
 #[test]
 fn test_reregister_succeeds_once_cooldown_fully_elapses() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env, &client, &token_id, &admin, &instructor, "COURSE-COOLDOWN-REREG", 100_000_000,
     );
@@ -19092,7 +19107,7 @@ fn test_reregister_succeeds_once_cooldown_fully_elapses() {
         .unwrap();
     // One ledger before the boundary the course ID must still be reserved.
     env.ledger().with_mut(|l| {
-        l.sequence_number = archived_at + SorobanLardContract::ARCHIVE_COOLDOWN_LEDGERS - 1;
+        l.sequence_number = archived_at + StellarTalentsContract::ARCHIVE_COOLDOWN_LEDGERS - 1;
     });
     let still_blocked = client.try_register_course(
         &instructor,
@@ -19112,7 +19127,7 @@ fn test_reregister_succeeds_once_cooldown_fully_elapses() {
     // the cooldown has fully elapsed and re-registration must succeed,
     // starting a fresh Pending course under the same ID.
     env.ledger().with_mut(|l| {
-        l.sequence_number = archived_at + SorobanLardContract::ARCHIVE_COOLDOWN_LEDGERS;
+        l.sequence_number = archived_at + StellarTalentsContract::ARCHIVE_COOLDOWN_LEDGERS;
     });
     client.register_course(
         &instructor,
@@ -19138,14 +19153,14 @@ fn test_reregister_succeeds_once_cooldown_fully_elapses() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_cancel_upgrade_without_proposal_fails() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Nothing was ever proposed, so there is no pending proposal to clear.
     client.cancel_upgrade(&admin, &sec_admin);
 }
 #[test]
 fn test_cancel_upgrade_fully_clears_state_for_a_fresh_proposal() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let first_hash = BytesN::from_array(&env, &[9u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &first_hash);
     assert!(client.get_pending_upgrade().is_some());
@@ -19173,7 +19188,7 @@ fn test_cancel_upgrade_fully_clears_state_for_a_fresh_proposal() {
 #[test]
 fn test_freeze_instructor_pauses_active_courses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -19196,7 +19211,7 @@ fn test_freeze_instructor_pauses_active_courses() {
 #[test]
 fn test_unfreeze_instructor_does_not_auto_resume_paused_courses() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
         &env,
         &client,
@@ -19219,7 +19234,7 @@ fn test_unfreeze_instructor_does_not_auto_resume_paused_courses() {
 #[test]
 fn test_unfreeze_instructor_allows_registering_courses_again() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.freeze_instructor(&admin, &instructor);
     assert!(client
         .try_register_course(
@@ -19254,7 +19269,7 @@ fn test_unfreeze_instructor_allows_registering_courses_again() {
 #[test]
 fn test_unblocked_student_can_enroll_after_unblock() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
     register_and_approve_course(
@@ -19278,7 +19293,7 @@ fn test_unblocked_student_can_enroll_after_unblock() {
 #[test]
 fn test_blocking_one_student_does_not_affect_another() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let blocked_student = Address::generate(&env);
     let other_student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&other_student, &100_000_000_000);
@@ -19304,7 +19319,7 @@ fn test_blocking_one_student_does_not_affect_another() {
 #[should_panic(expected = "instructor has reached the maximum number of course registrations")]
 fn test_update_max_courses_limit_enforces_lowered_cap() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Register 2 courses while the default cap (50) applies.
     client.register_course(
         &instructor,
@@ -19345,7 +19360,7 @@ fn test_update_max_courses_limit_enforces_lowered_cap() {
 #[test]
 fn test_update_max_courses_limit_raising_cap_allows_more_registrations() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     // Lower the cap to 1 and confirm the second registration is blocked.
     client.update_max_courses_limit(&admin, &1u32);
     client.register_course(
@@ -19392,14 +19407,14 @@ fn test_update_max_courses_limit_raising_cap_allows_more_registrations() {
 #[should_panic(expected = "expiry must be in the future")]
 fn test_set_admin_expiry_rejects_non_future_ledger() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let current = env.ledger().sequence();
     client.set_admin_expiry(&admin, &sec_admin, &Some(current));
 }
 #[test]
 fn test_set_admin_expiry_and_get_roundtrip() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let expires_at = env.ledger().sequence() + 100;
     client.set_admin_expiry(&admin, &sec_admin, &Some(expires_at));
     assert_eq!(client.get_admin_expiry(), Some(expires_at));
@@ -19411,7 +19426,7 @@ fn test_set_admin_expiry_and_get_roundtrip() {
 #[should_panic(expected = "admin role has expired")]
 fn test_admin_expiry_blocks_single_admin_operation() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let expires_at = env.ledger().sequence() + 5;
     client.set_admin_expiry(&admin, &sec_admin, &Some(expires_at));
     client.register_course(
@@ -19435,7 +19450,7 @@ fn test_admin_expiry_blocks_single_admin_operation() {
 #[should_panic(expected = "admin role has expired")]
 fn test_admin_expiry_blocks_multi_admin_operation() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let expires_at = env.ledger().sequence() + 5;
     client.set_admin_expiry(&admin, &sec_admin, &Some(expires_at));
     env.ledger().with_mut(|l| {
@@ -19449,7 +19464,7 @@ fn test_admin_expiry_blocks_multi_admin_operation() {
 #[should_panic(expected = "admin role has expired")]
 fn test_admin_expiry_blocks_block_student() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     let expires_at = env.ledger().sequence() + 5;
     client.set_admin_expiry(&admin, &sec_admin, &Some(expires_at));
@@ -19461,7 +19476,7 @@ fn test_admin_expiry_blocks_block_student() {
 #[test]
 fn test_admin_operations_resume_after_expiry_cleared() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let expires_at = env.ledger().sequence() + 5;
     client.set_admin_expiry(&admin, &sec_admin, &Some(expires_at));
     // Clear the expiry before it takes effect — admin ops must keep working.
@@ -19491,12 +19506,12 @@ fn test_admin_operations_resume_after_expiry_cleared() {
 #[test]
 fn test_propose_upgrade_sets_timelocked_effective_ledger() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let proposed_at = env.ledger().sequence();
     let new_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &new_hash);
     let timelock = client.get_upgrade_timelock();
-    assert_eq!(timelock, SorobanLardContract::MIN_UPGRADE_TIMELOCK_LEDGERS);
+    assert_eq!(timelock, StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS);
     let pending: PendingUpgrade = env.as_contract(&contract_id, || {
         env.storage()
             .instance()
@@ -19511,7 +19526,7 @@ fn test_propose_upgrade_sets_timelocked_effective_ledger() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_propose_upgrade_requires_both_admins() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let random = Address::generate(&env);
     client.propose_upgrade(&admin, &random, &BytesN::from_array(&env, &[7u8; 32]));
 }
@@ -19519,7 +19534,7 @@ fn test_propose_upgrade_requires_both_admins() {
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_upgrade_contract_fails_before_timelock_elapses() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     let timelock = client.get_upgrade_timelock();
     // Advance to one ledger short of the effective ledger.
@@ -19532,13 +19547,13 @@ fn test_upgrade_contract_fails_before_timelock_elapses() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_upgrade_contract_fails_without_pending_proposal() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.upgrade_contract(&admin, &sec_admin);
 }
 #[test]
 fn test_cancel_upgrade_removes_pending_proposal() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.cancel_upgrade(&admin, &sec_admin);
     let has_pending: bool = env.as_contract(&contract_id, || {
@@ -19556,13 +19571,13 @@ fn test_cancel_upgrade_removes_pending_proposal() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_cancel_upgrade_fails_without_pending_proposal() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.cancel_upgrade(&admin, &sec_admin);
 }
 #[test]
 fn test_reproposing_upgrade_resets_timelock() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[1u8; 32]));
     let timelock = client.get_upgrade_timelock();
     // Advance partway through the window, then propose a different hash —
@@ -19594,7 +19609,7 @@ fn test_reproposing_upgrade_resets_timelock() {
 )]
 fn test_circuit_breaker_trips_at_threshold() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -19613,7 +19628,7 @@ fn test_circuit_breaker_trips_at_threshold() {
     env.as_contract(&contract_id, || {
         env.storage().persistent().set(
             &DataKey::CourseFailureCount(course_id.clone()),
-            &SorobanLardContract::CIRCUIT_BREAKER_THRESHOLD,
+            &StellarTalentsContract::CIRCUIT_BREAKER_THRESHOLD,
         );
     });
     // The next enroll() must auto-pause the course and panic before
@@ -19623,7 +19638,7 @@ fn test_circuit_breaker_trips_at_threshold() {
 #[test]
 fn test_circuit_breaker_pauses_course_when_success_crosses_threshold() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -19644,7 +19659,7 @@ fn test_circuit_breaker_pauses_course_when_success_crosses_threshold() {
     env.as_contract(&contract_id, || {
         env.storage().persistent().set(
             &DataKey::CourseFailureCount(course_id.clone()),
-            &(SorobanLardContract::CIRCUIT_BREAKER_THRESHOLD - 1),
+            &(StellarTalentsContract::CIRCUIT_BREAKER_THRESHOLD - 1),
         );
     });
     client.enroll(&student, &course_id);
@@ -19668,7 +19683,7 @@ fn test_circuit_breaker_pauses_course_when_success_crosses_threshold() {
 #[test]
 fn test_circuit_breaker_does_not_trip_below_threshold_pr416() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -19687,7 +19702,7 @@ fn test_circuit_breaker_does_not_trip_below_threshold_pr416() {
     env.as_contract(&contract_id, || {
         env.storage().persistent().set(
             &DataKey::CourseFailureCount(course_id.clone()),
-            &(SorobanLardContract::CIRCUIT_BREAKER_THRESHOLD - 2),
+            &(StellarTalentsContract::CIRCUIT_BREAKER_THRESHOLD - 2),
         );
     });
     client.enroll(&student, &course_id);
@@ -19697,7 +19712,7 @@ fn test_circuit_breaker_does_not_trip_below_threshold_pr416() {
 #[test]
 fn test_circuit_breaker_resets_failure_count_on_successful_enrollment() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
     register_and_approve_course(
@@ -19713,7 +19728,7 @@ fn test_circuit_breaker_resets_failure_count_on_successful_enrollment() {
     env.as_contract(&contract_id, || {
         env.storage().persistent().set(
             &DataKey::CourseFailureCount(course_id.clone()),
-            &(SorobanLardContract::CIRCUIT_BREAKER_THRESHOLD - 2),
+            &(StellarTalentsContract::CIRCUIT_BREAKER_THRESHOLD - 2),
         );
     });
     client.enroll(&student, &course_id);

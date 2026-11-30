@@ -15,7 +15,7 @@ use super::*;
 #[test]
 fn test_350_nominated_admins_can_accept() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
@@ -34,7 +34,7 @@ fn test_350_nominated_admins_can_accept() {
 #[should_panic(expected = "callers are not the pending admins")]
 fn test_350_non_nominated_address_cannot_accept() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
@@ -49,7 +49,7 @@ fn test_350_non_nominated_address_cannot_accept() {
 #[should_panic(expected = "callers are not the pending admins")]
 fn test_350_secondary_admin_must_match_too() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
@@ -64,7 +64,7 @@ fn test_350_secondary_admin_must_match_too() {
 #[should_panic(expected = "no pending admin")]
 fn test_350_accept_before_transfer_panics() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.accept_admin(&Address::generate(&env), &Address::generate(&env));
 }
@@ -75,7 +75,7 @@ fn test_350_accept_before_transfer_panics() {
 #[should_panic(expected = "no pending admin")]
 fn test_350_accept_cannot_be_replayed() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let new_admin = Address::generate(&env);
     let new_sec = Address::generate(&env);
@@ -92,7 +92,7 @@ fn test_350_accept_cannot_be_replayed() {
 /// the approval — the course's own review period is.
 fn register_only(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     instructor: &Address,
     course_id: &str,
@@ -115,7 +115,7 @@ fn register_only(
 #[should_panic(expected = "course review period has not elapsed")]
 fn test_351_raising_the_delay_blocks_an_approvable_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     // Put the governance window (measured from init) well behind us.
     env.ledger().with_mut(|l| l.sequence_number += 1_000);
@@ -132,7 +132,7 @@ fn test_351_raising_the_delay_blocks_an_approvable_course() {
 #[test]
 fn test_351_lowering_the_delay_releases_a_blocked_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     env.ledger().with_mut(|l| l.sequence_number += 1_000);
     client.update_min_review_delay(&admin, &50u32);
@@ -161,7 +161,7 @@ fn test_351_lowering_the_delay_releases_a_blocked_course() {
 #[test]
 fn test_351_waiting_out_the_delay_also_releases_the_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     env.ledger().with_mut(|l| l.sequence_number += 1_000);
     client.update_min_review_delay(&admin, &50u32);
@@ -187,7 +187,7 @@ fn test_351_waiting_out_the_delay_also_releases_the_course() {
 #[test]
 fn test_352_active_enrollment_blocks_archival() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -221,7 +221,7 @@ fn test_352_active_enrollment_blocks_archival() {
 #[test]
 fn test_352_refunding_the_last_enrollment_archives_the_course() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -258,7 +258,7 @@ fn test_352_refunding_the_last_enrollment_archives_the_course() {
 #[should_panic(expected = "course must be paused before archiving")]
 fn test_352_an_active_course_cannot_be_archived() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     register_and_approve_course(
         &env,
@@ -285,7 +285,7 @@ fn test_352_an_active_course_cannot_be_archived() {
 #[test]
 fn test_353_each_student_is_refunded_exactly_what_they_paid() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let price: i128 = 1_000_000_000;
@@ -341,7 +341,7 @@ fn test_353_each_student_is_refunded_exactly_what_they_paid() {
 #[test]
 fn test_353_refund_debits_instructor_earnings() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let price: i128 = 1_000_000_000;
     let instructor_share = price - price * 20 / 100;
@@ -381,7 +381,7 @@ fn test_353_refund_debits_instructor_earnings() {
 #[test]
 fn test_353_completed_enrollment_is_not_refunded_by_archival() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let price: i128 = 1_000_000_000;
@@ -419,7 +419,7 @@ fn test_353_completed_enrollment_is_not_refunded_by_archival() {
 #[should_panic(expected = "exceeds maximum allowed")]
 fn test_353_refund_list_is_capped() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-353-D");
     register_and_approve_course(
@@ -434,7 +434,7 @@ fn test_353_refund_list_is_capped() {
     client.pause_course(&admin, &course_id);
 
     let mut students = soroban_sdk::Vec::new(&env);
-    for _ in 0..(SorobanLardContract::MAX_STUDENTS_TO_REFUND + 1) {
+    for _ in 0..(StellarTalentsContract::MAX_STUDENTS_TO_REFUND + 1) {
         students.push_back(Address::generate(&env));
     }
     client.archive_course(&admin, &sec_admin, &course_id, &Some(students));

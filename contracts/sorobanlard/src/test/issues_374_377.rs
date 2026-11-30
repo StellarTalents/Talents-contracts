@@ -16,7 +16,7 @@ use super::*;
 #[test]
 fn test_374_init_stores_the_treasury_that_receives_the_platform_share() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let student = Address::generate(&env);
@@ -55,8 +55,8 @@ fn test_374_init_stores_the_treasury_that_receives_the_platform_share() {
 fn test_374_admin_cannot_also_be_the_treasury() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
@@ -70,8 +70,8 @@ fn test_374_admin_cannot_also_be_the_treasury() {
 fn test_374_secondary_admin_cannot_also_be_the_treasury() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
@@ -93,8 +93,8 @@ fn test_374_secondary_admin_cannot_also_be_the_treasury() {
 fn test_374_treasury_cannot_be_the_contract_itself() {
     let env = Env::default();
     env.mock_all_auths();
-    let contract_id = env.register(SorobanLardContract, ());
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let contract_id = env.register(StellarTalentsContract, ());
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.init(
         &Address::generate(&env),
@@ -112,7 +112,7 @@ fn test_374_treasury_cannot_be_the_contract_itself() {
 #[should_panic(expected = "contract already initialized")]
 fn test_374_treasury_cannot_be_repointed_by_a_second_init() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.init(
         &admin,
@@ -133,7 +133,7 @@ fn test_374_treasury_cannot_be_repointed_by_a_second_init() {
 #[should_panic(expected = "unauthorized: mark_completed - caller is not admin")]
 fn test_375_student_cannot_mark_their_own_enrollment_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -160,7 +160,7 @@ fn test_375_student_cannot_mark_their_own_enrollment_completed() {
 #[should_panic(expected = "unauthorized: mark_completed - caller is not admin")]
 fn test_375_instructor_cannot_mark_an_enrollment_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -185,7 +185,7 @@ fn test_375_instructor_cannot_mark_an_enrollment_completed() {
 #[test]
 fn test_375_admin_can_mark_the_same_enrollment_completed() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -214,7 +214,7 @@ fn test_375_admin_can_mark_the_same_enrollment_completed() {
 #[should_panic(expected = "unauthorized: approve_course - caller is not admin or approver")]
 fn test_376_instructor_cannot_approve_their_own_course() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-376-A");
     client.register_course(
@@ -237,7 +237,7 @@ fn test_376_instructor_cannot_approve_their_own_course() {
 #[should_panic(expected = "unauthorized: approve_course - caller is not admin or approver")]
 fn test_376_a_stranger_cannot_approve_a_course() {
     let (env, contract_id, token_id, _admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let course_id = String::from_str(&env, "COURSE-376-B");
     client.register_course(
@@ -260,7 +260,7 @@ fn test_376_a_stranger_cannot_approve_a_course() {
 #[test]
 fn test_376_admin_and_approver_can_approve_someone_elses_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let approver = Address::generate(&env);
     client.add_approver(&admin, &approver);
@@ -294,7 +294,7 @@ fn test_376_admin_and_approver_can_approve_someone_elses_course() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_377_upgrade_without_a_proposal_panics() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     assert!(client.get_pending_upgrade().is_none());
     client.upgrade_contract(&admin, &sec_admin);
@@ -306,7 +306,7 @@ fn test_377_upgrade_without_a_proposal_panics() {
 #[should_panic(expected = "no pending upgrade")]
 fn test_377_upgrade_after_cancel_panics() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &hash);
@@ -324,7 +324,7 @@ fn test_377_upgrade_after_cancel_panics() {
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_377_upgrade_before_the_timelock_elapses_panics() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_upgrade_timelock(&admin, &sec_admin, &1_000u32);
     client.propose_upgrade(
@@ -341,7 +341,7 @@ fn test_377_upgrade_before_the_timelock_elapses_panics() {
 #[test]
 fn test_377_a_proposal_records_the_hash_and_its_effective_ledger() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[9u8; 32]);
     let timelock = client.get_upgrade_timelock();

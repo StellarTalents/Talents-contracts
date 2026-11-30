@@ -71,7 +71,7 @@ struct Enrolled {
 
 fn enroll_with(price: i128, token_fee_bps: u32, course_fee_pct: u32) -> Enrolled {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_fee_config(&admin, &token_id, &token_fee_bps);
 
@@ -135,11 +135,11 @@ proptest! {
         override_bps in proptest::option::of(0u32..=10_000),
     ) {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
         client.set_fee_config(&admin, &token_id, &bps);
 
         let (net, fee) = env.as_contract(&contract_id, || {
-            SorobanLardContract::deduct_fee(&env, &token_id, amount, override_bps, false, false)
+            StellarTalentsContract::deduct_fee(&env, &token_id, amount, override_bps, false, false)
         });
 
         if amount <= 0 {
@@ -162,12 +162,12 @@ proptest! {
         }),
     ) {
         let (env, contract_id, token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-        let client = SorobanLardContractClient::new(&env, &contract_id);
+        let client = StellarTalentsContractClient::new(&env, &contract_id);
         client.set_fee_config(&admin, &token_id, &bps);
 
         let result = catch_unwind(AssertUnwindSafe(|| {
             env.as_contract(&contract_id, || {
-                SorobanLardContract::deduct_fee(&env, &token_id, amount, None, false, false)
+                StellarTalentsContract::deduct_fee(&env, &token_id, amount, None, false, false)
             })
         }));
         prop_assert!(result.is_err(), "fee overflow must panic, not wrap");
@@ -183,7 +183,7 @@ proptest! {
         course_fee_pct in 0u32..=100,
     ) {
         let e = enroll_with(price, token_fee, course_fee_pct);
-        let client = SorobanLardContractClient::new(&e.env, &e.contract_id);
+        let client = StellarTalentsContractClient::new(&e.env, &e.contract_id);
         let token_client = token::Client::new(&e.env, &e.token_id);
 
         let enrollment = client
@@ -218,7 +218,7 @@ proptest! {
         negative in i128::MIN..0i128,
     ) {
         let e = enroll_with(price, token_fee, 0);
-        let client = SorobanLardContractClient::new(&e.env, &e.contract_id);
+        let client = StellarTalentsContractClient::new(&e.env, &e.contract_id);
         let token_client = token::Client::new(&e.env, &e.token_id);
 
         let earned = client.get_instructor_earnings(&e.instructor, &e.token_id);
@@ -261,7 +261,7 @@ proptest! {
         course_fee_pct in 0u32..=100,
     ) {
         let e = enroll_with(price, token_fee, course_fee_pct);
-        let client = SorobanLardContractClient::new(&e.env, &e.contract_id);
+        let client = StellarTalentsContractClient::new(&e.env, &e.contract_id);
         let token_client = token::Client::new(&e.env, &e.token_id);
 
         client.request_refund(&e.student, &e.course_id);

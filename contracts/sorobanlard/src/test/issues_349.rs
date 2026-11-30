@@ -17,7 +17,7 @@ use super::*;
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_349_upgrade_with_a_single_admin_is_refused() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.upgrade_contract(&admin, &admin);
@@ -28,7 +28,7 @@ fn test_349_upgrade_with_a_single_admin_is_refused() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_349_upgrade_with_the_secondary_admin_alone_is_refused() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.upgrade_contract(&sec_admin, &sec_admin);
@@ -39,7 +39,7 @@ fn test_349_upgrade_with_the_secondary_admin_alone_is_refused() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_349_an_admin_and_a_stranger_cannot_upgrade() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.upgrade_contract(&admin, &Address::generate(&env));
@@ -51,7 +51,7 @@ fn test_349_an_admin_and_a_stranger_cannot_upgrade() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_349_proposing_with_a_single_admin_is_refused() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &admin, &BytesN::from_array(&env, &[7u8; 32]));
 }
@@ -61,7 +61,7 @@ fn test_349_proposing_with_a_single_admin_is_refused() {
 #[should_panic(expected = "unauthorized: requires both admin signatures")]
 fn test_349_cancelling_with_a_single_admin_is_refused() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
     client.cancel_upgrade(&admin, &admin);
@@ -73,7 +73,7 @@ fn test_349_cancelling_with_a_single_admin_is_refused() {
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_349_both_admins_pass_the_signature_gate_and_meet_the_timelock() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_upgrade_timelock(&admin, &sec_admin, &1_000u32);
     client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
@@ -87,7 +87,7 @@ fn test_349_both_admins_pass_the_signature_gate_and_meet_the_timelock() {
 #[should_panic(expected = "upgrade time-lock has not elapsed")]
 fn test_349_the_order_of_the_two_admins_does_not_matter() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_upgrade_timelock(&admin, &sec_admin, &1_000u32);
     client.propose_upgrade(&sec_admin, &admin, &BytesN::from_array(&env, &[7u8; 32]));
@@ -99,7 +99,7 @@ fn test_349_the_order_of_the_two_admins_does_not_matter() {
 #[test]
 fn test_349_a_two_signature_proposal_is_recorded() {
     let (env, contract_id, _token_id, admin, sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let hash = BytesN::from_array(&env, &[9u8; 32]);
     let proposed_at = env.ledger().sequence();

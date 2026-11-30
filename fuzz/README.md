@@ -1,7 +1,7 @@
 # Fuzzing
 
 This directory holds [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz)
-targets for the SorobanLard contract. It is kept out of the root workspace, so
+targets for the StellarTalents contract. It is kept out of the root workspace, so
 `cargo test` and CI do not build it.
 
 ## Running locally

@@ -3,8 +3,8 @@ name = "sorobanlard"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "SorobanLard — On-chain course enrollment, payments, and certificate issuance on Stellar Soroban"
-authors = ["SorobanLard Team"]
+description = "StellarTalents — On-chain course enrollment, payments, and certificate issuance on Stellar Soroban"
+authors = ["StellarTalents Team"]
 
 [lib]
 # rlib lets the fuzz/ crate import the contract types; the wasm build is still cdylib.

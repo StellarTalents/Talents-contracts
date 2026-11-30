@@ -1,12 +1,12 @@
-﻿# SorobanLard — Contract Repo
+﻿# StellarTalents — Contract Repo
 
 > **On-chain course enrollment, payments, and certificate issuance on Stellar Soroban**
 
-SorobanLard is an online learning platform for practical vocational skills — tailoring, makeup artistry, baking, photography, hairstyling, nail technology, fashion design, and more. This Soroban smart contract handles the trustless financial and credential layer of the platform: course enrollment payments, automatic instructor revenue splits, and verifiable on-chain certificates of completion.
+StellarTalents is an online learning platform for practical vocational skills — tailoring, makeup artistry, baking, photography, hairstyling, nail technology, fashion design, and more. This Soroban smart contract handles the trustless financial and credential layer of the platform: course enrollment payments, automatic instructor revenue splits, and verifiable on-chain certificates of completion.
 
 ## Short version
 
-SorobanLard Contracts is the Soroban smart contract layer for the SorobanLard platform. It manages course lifecycle state, enrollment payments, instructor revenue splits, certificate issuance, and revocation in a trustless and auditable way.
+StellarTalents Contracts is the Soroban smart contract layer for the StellarTalents platform. It manages course lifecycle state, enrollment payments, instructor revenue splits, certificate issuance, and revocation in a trustless and auditable way.
 
 The contract provides the core rules for:
 - registering and approving courses
@@ -31,7 +31,7 @@ The contract provides the core rules for:
 
 The detailed documentation below expands on the architecture, data model, contract functions, and deployment flow.
 
-This is **Repo 1 of 3** in the SorobanLard project:
+This is **Repo 1 of 3** in the StellarTalents project:
 
 | Repo | Description |
 |------|-------------|
@@ -66,7 +66,7 @@ This is **Repo 1 of 3** in the SorobanLard project:
 
 ## What the Contract Does
 
-The SorobanLard contract is the trust layer for the platform. It handles three responsibilities:
+The StellarTalents contract is the trust layer for the platform. It handles three responsibilities:
 
 **1. Course Registry**
 Instructors register courses on-chain with a price and fee structure. Each course starts as `Pending` — an admin must approve it before students can enroll. This gives the platform moderation control without being able to move anyone's funds.
@@ -120,7 +120,7 @@ race-freedom argument for `TotalActiveEnrollments`.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                SorobanLard Contract (Soroban)                    │
+│                StellarTalents Contract (Soroban)                    │
 │                                                              │
 │  ┌──────────────┐   ┌──────────────────┐   ┌─────────────┐  │
 │  │   Course     │   │   Enrollment     │   │ Certificate │  │
@@ -302,6 +302,7 @@ Initialises the contract. Called once by the deployer, immediately after deploym
 | `transfer_admin(admin1, admin2, new_admin, new_secondary_admin)` | Both admins | Transfer admin role |
 | `update_treasury(admin1, admin2, new_treasury)` | Both admins | Update treasury address |
 | `update_default_fee(admin, new_fee_pct)` | Admin | Update default platform fee |
+| `update_revocation_period(admin, period)` | Admin | Update the revocation challenge period |
 
 ### Read-only queries
 
@@ -339,7 +340,7 @@ The platform fee percentage can be:
 
 ## Certificate Verification
 
-Any third party — an employer, a client, a government agency — can verify a SorobanLard certificate without trusting the platform:
+Any third party — an employer, a client, a government agency — can verify a StellarTalents certificate without trusting the platform:
 
 ```bash
 stellar contract invoke \

@@ -1,4 +1,4 @@
-# SorobanLard Contract Invariants
+# StellarTalents Contract Invariants
 
 This file lists the core financial and state-machine invariants the contract relies on. Each invariant has a stable ID (`INV-NN`).
 
@@ -75,7 +75,7 @@ A second call to `init` is rejected, so `init` cannot be used to overwrite admin
 - Tests: `test_invariant_inv10_init_only_once`
 ## Detailed audit model
 
-This is the list of financial and state-machine invariants the SorobanLard
+This is the list of financial and state-machine invariants the StellarTalents
 contract relies on. Each one is stated once, linked to the code that
 enforces it, and cross-referenced to the tests that verify it. Its purpose
 is to give an external audit, and future property-based tests, one list to

@@ -1,6 +1,6 @@
 # State Machines
 
-This document lists every state transition in the SorobanLard contract for
+This document lists every state transition in the StellarTalents contract for
 the two lifecycles that matter most: a course's `CourseStatus`, and a
 student's `Enrollment`. Each row names the function that causes the
 transition, who may call it, and the checks that must pass.

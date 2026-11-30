@@ -15,7 +15,7 @@ use super::*;
 #[test]
 fn test_378_set_risk_fee_config_stores_every_field() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_risk_fee_config(&admin, &150u32, &5_000_000_000i128, &75u32, &200u32);
 
@@ -31,7 +31,7 @@ fn test_378_set_risk_fee_config_stores_every_field() {
 #[test]
 fn test_378_unset_config_reads_as_the_defaults() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let config = client.get_risk_fee_config();
     assert_eq!(config.large_payment_surcharge_bps, 0);
@@ -44,7 +44,7 @@ fn test_378_unset_config_reads_as_the_defaults() {
 #[test]
 fn test_378_a_second_call_replaces_the_configuration() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_risk_fee_config(&admin, &150u32, &5_000_000_000i128, &75u32, &200u32);
     client.set_risk_fee_config(&admin, &0u32, &1i128, &0u32, &0u32);
@@ -62,7 +62,7 @@ fn test_378_a_second_call_replaces_the_configuration() {
 #[should_panic(expected = "large_payment_threshold cannot be negative")]
 fn test_378_negative_threshold_is_refused() {
     let (env, contract_id, _token_id, admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_risk_fee_config(&admin, &150u32, &-1i128, &75u32, &200u32);
 }
@@ -72,7 +72,7 @@ fn test_378_negative_threshold_is_refused() {
 #[should_panic(expected = "unauthorized: set_risk_fee_config - caller is not admin")]
 fn test_378_only_an_admin_may_set_the_config() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     client.set_risk_fee_config(
         &Address::generate(&env),
@@ -87,7 +87,7 @@ fn test_378_only_an_admin_may_set_the_config() {
 /// takes from a single enrollment.
 fn platform_take_on_first_enrollment(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     token_id: &Address,
     admin: &Address,
     instructor: &Address,
@@ -110,7 +110,7 @@ fn platform_take_on_first_enrollment(
 #[test]
 fn test_378_risk_enabled_applies_the_surcharge_to_the_split() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let base = 1_000_000_000i128 * 20 / 100;
 
@@ -139,7 +139,7 @@ fn test_378_risk_enabled_applies_the_surcharge_to_the_split() {
 #[test]
 fn test_378_risk_disabled_leaves_the_split_alone() {
     let (env, contract_id, token_id, admin, _sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let base = 1_000_000_000i128 * 20 / 100;
 
@@ -167,7 +167,7 @@ fn test_378_risk_disabled_leaves_the_split_alone() {
 /// Issues a certificate to `student` for a course they have completed.
 fn complete_and_certify(
     env: &Env,
-    client: &SorobanLardContractClient,
+    client: &StellarTalentsContractClient,
     admin: &Address,
     student: &Address,
     course_id: &str,
@@ -193,7 +193,7 @@ fn complete_and_certify(
 #[test]
 fn test_379_course_certificates_lists_every_issued_certificate() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let one = Address::generate(&env);
     let two = Address::generate(&env);
@@ -230,7 +230,7 @@ fn test_379_course_certificates_lists_every_issued_certificate() {
 #[test]
 fn test_379_the_index_is_scoped_to_one_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -261,7 +261,7 @@ fn test_379_the_index_is_scoped_to_one_course() {
 #[test]
 fn test_379_an_unknown_course_reads_as_empty() {
     let (env, contract_id, _token_id, _admin, _sec_admin, _treasury, _instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let certificates = client.get_course_certificates(&String::from_str(&env, "NO-SUCH-COURSE"));
     assert_eq!(certificates.len(), 0);
@@ -274,7 +274,7 @@ fn test_379_an_unknown_course_reads_as_empty() {
 #[test]
 fn test_380_history_holds_every_archived_enrollment_for_the_pair() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
@@ -324,7 +324,7 @@ fn test_380_history_holds_every_archived_enrollment_for_the_pair() {
 #[test]
 fn test_380_history_is_keyed_by_student_and_course() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let one = Address::generate(&env);
     let two = Address::generate(&env);
@@ -371,7 +371,7 @@ fn test_380_history_is_keyed_by_student_and_course() {
 #[test]
 fn test_380_a_pair_with_no_history_reads_as_empty() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
 
     let student = Address::generate(&env);
     register_and_approve_course(
@@ -400,7 +400,7 @@ fn test_380_a_pair_with_no_history_reads_as_empty() {
 #[test]
 fn test_381_treasury_change_reaches_the_split_once_effective() {
     let (env, contract_id, token_id, admin, sec_admin, treasury, instructor) = setup();
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     let token_client = token::Client::new(&env, &token_id);
 
     let price: i128 = 1_000_000_000;

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the SorobanLard contract are documented in this file.
+All notable changes to the StellarTalents contract are documented in this file.
 
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 conventions and follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -106,10 +106,10 @@ Wasm hash: _to be recorded on deploy_
 
 - Course categories for grouping and discovery.
 
-[Unreleased]: https://github.com/SorobanLard/sorobanlard/compare/v0.6.0...HEAD
-[0.6.0]: https://github.com/SorobanLard/sorobanlard/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/SorobanLard/sorobanlard/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/SorobanLard/sorobanlard/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/SorobanLard/sorobanlard/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/SorobanLard/sorobanlard/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/SorobanLard/sorobanlard/releases/tag/v0.1.0
+[Unreleased]: https://github.com/StellarTalents/Talents-contracts/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/StellarTalents/Talents-contracts/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/StellarTalents/Talents-contracts/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/StellarTalents/Talents-contracts/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/StellarTalents/Talents-contracts/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/StellarTalents/Talents-contracts/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/StellarTalents/Talents-contracts/releases/tag/v0.1.0

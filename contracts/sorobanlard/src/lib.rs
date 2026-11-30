@@ -1,4 +1,4 @@
-//! # SorobanLard Contract — Security Model
+//! # StellarTalents Contract — Security Model
 //!
 //! ## Trust Hierarchy
 //!
@@ -823,10 +823,10 @@ pub struct PendingUpgrade {
 // ============================================================
 
 #[contract]
-pub struct SorobanLardContract;
+pub struct StellarTalentsContract;
 
 #[contractimpl]
-impl SorobanLardContract {
+impl StellarTalentsContract {
     /// Minimum ledgers before instance storage TTL extension is triggered (~1 year)
     const INSTANCE_TTL_THRESHOLD: u32 = 6_000_000;
     const INSTANCE_TTL_EXTEND_TO: u32 = 6_300_000;
@@ -4666,7 +4666,7 @@ impl SorobanLardContract {
     /// the `update_*` naming convention. The new period applies to every
     /// revocation performed after this call; certificates already revoked
     /// keep the deadline computed when they were revoked.
-    pub fn update_revocation_challenge_period(env: Env, admin: Address, period: u32) {
+    pub fn update_revocation_period(env: Env, admin: Address, period: u32) {
         Self::set_revocation_challenge_period(env, admin, period);
     }
 

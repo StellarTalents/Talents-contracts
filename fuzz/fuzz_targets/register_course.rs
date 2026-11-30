@@ -2,9 +2,9 @@
 
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, String, Vec};
-use sorobanlard::{SorobanLardContract, SorobanLardContractClient};
+use sorobanlard::{StellarTalentsContract, StellarTalentsContractClient};
 
-// Mirrors SorobanLardContract::MAX_COURSE_ID_LEN, which is private to the crate.
+// Mirrors StellarTalentsContract::MAX_COURSE_ID_LEN, which is private to the crate.
 const MAX_COURSE_ID_LEN: usize = 256;
 
 // Course IDs must be 1..=256 bytes of printable ASCII (0x20..=0x7E).
@@ -18,7 +18,7 @@ fuzz_target!(|data: &[u8]| {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(SorobanLardContract, ());
+    let contract_id = env.register(StellarTalentsContract, ());
     let token_admin = Address::generate(&env);
     let token_id = env
         .register_stellar_asset_contract_v2(token_admin)
@@ -27,7 +27,7 @@ fuzz_target!(|data: &[u8]| {
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
     let treasury = Address::generate(&env);
-    let client = SorobanLardContractClient::new(&env, &contract_id);
+    let client = StellarTalentsContractClient::new(&env, &contract_id);
     client.init(&admin, &sec_admin, &treasury, &20u32, &50u32, &1000u32, &17_280u32);
     client.add_approved_token(&admin, &token_id);
 

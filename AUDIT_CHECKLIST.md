@@ -1,4 +1,4 @@
-# SorobanLard Security Audit Checklist
+# StellarTalents Security Audit Checklist
 
 This is a self-review checklist for maintainers. Work through it before any external audit. Generic Soroban/Rust checklists don't cover this contract's specific risks, so this one focuses on them. It is ordered by impact: **fund-moving operations first**, then **access control**, then **availability / DoS**.
 

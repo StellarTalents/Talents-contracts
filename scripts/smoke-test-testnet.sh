@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Post-deployment smoke test for a SorobanLard contract on testnet.
+# Post-deployment smoke test for a StellarTalents contract on testnet.
 #
 # Runs register -> approve -> enroll -> mark_completed -> issue_certificate ->
 # verify_certificate against a free course (price 0), so no token funds move.

@@ -1,4 +1,4 @@
-# Contributing to SorobanLard
+# Contributing to StellarTalents
 
 Thanks for your interest in contributing! This guide covers how the contract is
 organized, the conventions we follow, and how to get your change merged.
