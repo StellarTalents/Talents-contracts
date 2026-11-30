@@ -142,7 +142,7 @@ jobs:
           fail_ci_if_error: false
 
   wasm-build:
-    name: WASM Build (wasm32-unknown-unknown)
+    name: WASM Build (wasm32v1-none)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -150,12 +150,12 @@ jobs:
         with:
           toolchain: stable
       - name: Install wasm32 target
-        run: rustup target add wasm32-unknown-unknown
+        run: rustup target add wasm32v1-none
       - name: Build WASM contracts
         run: make build
       - name: Check optimized WASM size
         run: |
-          for wasm in target/wasm32-unknown-unknown/release/*.wasm; do
+          for wasm in target/wasm32v1-none/release/*.wasm; do
             size=$(stat -f%z "$wasm" 2>/dev/null || stat -c%s "$wasm" 2>/dev/null)
             name=$(basename "$wasm")
             echo "$name: $size bytes"
