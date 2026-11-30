@@ -20,8 +20,8 @@ fn wasm_path() -> PathBuf {
 #[ignore = "requires the wasm from `make build`; run via scripts/test_wasm_build.sh"]
 fn test_host_loads_compiled_wasm() {
     let path = wasm_path();
-    let wasm = std::fs::read(&path)
-        .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+    let wasm =
+        std::fs::read(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
     assert!(!wasm.is_empty(), "{} is empty", path.display());
 
     let env = Env::default();

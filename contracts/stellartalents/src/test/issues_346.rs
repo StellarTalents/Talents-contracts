@@ -21,7 +21,15 @@ fn test_346_arbitration_case_key_round_trips() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    let student = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-A", ARB_FEE);
+    let student = setup_arbitration(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-346-A",
+        ARB_FEE,
+    );
     let course_id = String::from_str(&env, "COURSE-346-A");
 
     client.escalate_to_arbitration(&student, &course_id);
@@ -45,7 +53,15 @@ fn test_346_both_halves_of_the_key_select_the_case() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    let one = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-B", ARB_FEE);
+    let one = setup_arbitration(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-346-B",
+        ARB_FEE,
+    );
     let b = String::from_str(&env, "COURSE-346-B");
 
     // A second student on the same course, and the first student on a second course.
@@ -53,13 +69,24 @@ fn test_346_both_halves_of_the_key_select_the_case() {
     token::StellarAssetClient::new(&env, &token_id).mint(&two, &100_000_000_000);
     client.enroll(&two, &b);
 
-    register_and_approve_course(&env, &client, &token_id, &admin, &instructor, "COURSE-346-C", 1_000_000_000);
+    register_and_approve_course(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-346-C",
+        1_000_000_000,
+    );
     let c = String::from_str(&env, "COURSE-346-C");
     client.enroll(&one, &c);
 
     client.escalate_to_arbitration(&one, &b);
 
-    assert!(client.get_arbitration_case(&one, &b).is_some(), "the case that was opened");
+    assert!(
+        client.get_arbitration_case(&one, &b).is_some(),
+        "the case that was opened"
+    );
     assert!(
         client.get_arbitration_case(&two, &b).is_none(),
         "a different caller on the same course must not read the first caller's case"
@@ -76,7 +103,15 @@ fn test_346_two_cases_coexist_under_their_own_keys() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    let one = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-D", ARB_FEE);
+    let one = setup_arbitration(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-346-D",
+        ARB_FEE,
+    );
     let d = String::from_str(&env, "COURSE-346-D");
 
     let two = Address::generate(&env);
@@ -104,7 +139,15 @@ fn test_346_an_unopened_case_reads_as_none() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
 
-    let student = setup_arbitration(&env, &client, &token_id, &admin, &instructor, "COURSE-346-E", ARB_FEE);
+    let student = setup_arbitration(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-346-E",
+        ARB_FEE,
+    );
     let course_id = String::from_str(&env, "COURSE-346-E");
 
     assert!(client.get_arbitration_case(&student, &course_id).is_none());

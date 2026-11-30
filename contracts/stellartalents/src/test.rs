@@ -360,7 +360,9 @@ fn test_enrollment_uses_per_course_fee_override() {
 
     client.enroll(&student, &course_id);
 
-    let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+    let enrollment = client
+        .get_enrollment(&student, &student, &course_id)
+        .unwrap();
     // 30% of 10 USDC
     assert_eq!(enrollment.platform_amount, 30_000_000);
     assert_eq!(enrollment.instructor_amount, 70_000_000);
@@ -390,7 +392,9 @@ fn test_enrollment_uses_global_default_fee_without_override() {
 
     client.enroll(&student, &course_id);
 
-    let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+    let enrollment = client
+        .get_enrollment(&student, &student, &course_id)
+        .unwrap();
     // 20% global default of 10 USDC
     assert_eq!(enrollment.platform_amount, 20_000_000);
     assert_eq!(enrollment.instructor_amount, 80_000_000);
@@ -420,7 +424,9 @@ fn test_global_default_fee_increase_respects_course_fee_override_floor() {
 
     client.enroll(&student, &course_id);
 
-    let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+    let enrollment = client
+        .get_enrollment(&student, &student, &course_id)
+        .unwrap();
     assert_eq!(enrollment.platform_amount, 40_000_000);
     assert_eq!(enrollment.instructor_amount, 60_000_000);
 }
@@ -645,7 +651,10 @@ fn test_enroll_zero_platform_fee_routes_full_price_to_instructor() {
     client.enroll(&student, &String::from_str(&env, "COURSE-FASHION-ZERO-FEE"));
 
     // Instructor receives the full price; nothing is withheld as platform fee
-    assert_eq!(client.get_instructor_earnings(&instructor, &token_id), price);
+    assert_eq!(
+        client.get_instructor_earnings(&instructor, &token_id),
+        price
+    );
 
     let enrollment = client
         .get_enrollment(
@@ -1926,12 +1935,12 @@ fn test_issue_certificate_emits_certificate_issued_event_with_correct_fields() {
         assert_eq!(topic_cert_id, certificate_id);
 
         // Payload: (student, course_id, admin, issued_at_ledger)
-        let (
-            event_student,
-            event_course_id,
-            event_admin,
-            event_ledger,
-        ): (Address, String, Address, u32) = data.try_into_val(&env).unwrap();
+        let (event_student, event_course_id, event_admin, event_ledger): (
+            Address,
+            String,
+            Address,
+            u32,
+        ) = data.try_into_val(&env).unwrap();
 
         assert_eq!(event_student, student);
         assert_eq!(event_course_id, course_id);
@@ -2298,11 +2307,7 @@ fn test_verify_certificate_revoked_returns_false() {
 
     assert!(client.verify_certificate(&cert_id));
 
-    client.revoke_certificate(
-        &admin,
-        &cert_id,
-        &String::from_str(&env, "ISSUED_IN_ERROR"),
-    );
+    client.revoke_certificate(&admin, &cert_id, &String::from_str(&env, "ISSUED_IN_ERROR"));
 
     // Advance past the challenge period so the revocation is permanent
     let cert = client.get_certificate(&admin, &cert_id);
@@ -2468,8 +2473,7 @@ fn test_revoke_certificate_emits_certificate_revoked_event_with_correct_id() {
             event_reason,
             event_ledger,
             _event_deadline,
-        ): (Address, String, Address, String, String, u32, u32) =
-            data.try_into_val(&env).unwrap();
+        ): (Address, String, Address, String, String, u32, u32) = data.try_into_val(&env).unwrap();
 
         assert_eq!(event_admin, admin);
         assert_eq!(event_certificate_id, cert_id);
@@ -3588,9 +3592,7 @@ fn test_init_second_call_preserves_first_init_state() {
     // The original admin still holds privileges; the rejected admin does not.
     client.update_default_fee(&admin, &25u32);
     assert_eq!(client.get_platform_fee(&admin), 25);
-    assert!(client
-        .try_update_default_fee(&other_admin, &30u32)
-        .is_err());
+    assert!(client.try_update_default_fee(&other_admin, &30u32).is_err());
 }
 
 // ============================================================
@@ -5429,7 +5431,10 @@ fn test_archive_moves_record_and_get_course_returns_archive_during_cooldown() {
         &BytesN::from_array(&env, &[1u8; 32]),
         &soroban_sdk::Vec::new(&env),
     );
-    assert!(reregister.is_err(), "archived course ID must remain reserved");
+    assert!(
+        reregister.is_err(),
+        "archived course ID must remain reserved"
+    );
 
     // Keep the payment token's contract instance alive during the simulated
     // archive cooldown; registration re-checks its SEP-41 decimals.
@@ -5443,10 +5448,7 @@ fn test_archive_moves_record_and_get_course_returns_archive_during_cooldown() {
     assert_eq!(course_during_cooldown.id, course_id);
     assert_eq!(course_during_cooldown.instructor, instructor);
     assert_eq!(course_during_cooldown.status, CourseStatus::Archived);
-    assert_eq!(
-        course_during_cooldown.archived_at_ledger,
-        Some(archived_at)
-    );
+    assert_eq!(course_during_cooldown.archived_at_ledger, Some(archived_at));
 }
 
 // ============================================================
@@ -5486,7 +5488,10 @@ fn test_archived_course_id_remains_in_course_list() {
             break;
         }
     }
-    assert!(found_before, "course_id must be in CourseList after registration");
+    assert!(
+        found_before,
+        "course_id must be in CourseList after registration"
+    );
 
     // Archive the course (must be paused first).
     client.pause_course(&admin, &course_id);
@@ -5550,13 +5555,19 @@ fn test_get_course_returns_archived_record_after_archival() {
             .persistent()
             .has(&DataKey::Course(course_id.clone()))
     });
-    assert!(active_key_absent, "DataKey::Course must be removed after archival");
+    assert!(
+        active_key_absent,
+        "DataKey::Course must be removed after archival"
+    );
 
     // get_course() must still return the record via DataKey::ArchivedCourse.
     let archived = client
         .get_course(&course_id)
         .expect("get_course must return the archived record");
-    assert_eq!(archived.id, course_id, "archived record must carry the correct id");
+    assert_eq!(
+        archived.id, course_id,
+        "archived record must carry the correct id"
+    );
     assert_eq!(
         archived.status,
         CourseStatus::Archived,
@@ -9883,14 +9894,13 @@ fn test_upgrade_executed_event_first_upgrade_emits_none_old_wasm_hash() {
         assert_eq!(topic_new_hash, new_wasm_hash);
 
         // Payload: (old_wasm_hash, new_wasm_hash, admin1, admin2, ledger_seq)
-        let (
-            old_wasm_hash,
-            event_new_hash,
-            event_admin1,
-            event_admin2,
-            event_ledger,
-        ): (Option<BytesN<32>>, BytesN<32>, Address, Address, u32) =
-            data.try_into_val(&env).unwrap();
+        let (old_wasm_hash, event_new_hash, event_admin1, event_admin2, event_ledger): (
+            Option<BytesN<32>>,
+            BytesN<32>,
+            Address,
+            Address,
+            u32,
+        ) = data.try_into_val(&env).unwrap();
 
         // The first upgrade of a deployment has no previous Wasm hash.
         assert!(old_wasm_hash.is_none());
@@ -9929,14 +9939,13 @@ fn test_upgrade_executed_event_subsequent_upgrade_has_previous_hash_as_old() {
         upgrade_events += 1;
 
         // Payload: (old_wasm_hash, new_wasm_hash, admin1, admin2, ledger_seq)
-        let (
-            old_wasm_hash,
-            event_new_hash,
-            event_admin1,
-            event_admin2,
-            _event_ledger,
-        ): (Option<BytesN<32>>, BytesN<32>, Address, Address, u32) =
-            data.try_into_val(&env).unwrap();
+        let (old_wasm_hash, event_new_hash, event_admin1, event_admin2, _event_ledger): (
+            Option<BytesN<32>>,
+            BytesN<32>,
+            Address,
+            Address,
+            u32,
+        ) = data.try_into_val(&env).unwrap();
 
         if event_new_hash == first_hash {
             assert!(
@@ -10644,7 +10653,15 @@ fn issue_test_certificate(
     let student = Address::generate(env);
     token::StellarAssetClient::new(env, token_id).mint(&student, &100_000_000_000);
 
-    register_and_approve_course(env, client, token_id, admin, instructor, course, 500_000_000);
+    register_and_approve_course(
+        env,
+        client,
+        token_id,
+        admin,
+        instructor,
+        course,
+        500_000_000,
+    );
 
     let course_id = String::from_str(env, course);
     let cert_id = String::from_str(env, cert);
@@ -10759,9 +10776,7 @@ fn test_issue_383_pre_existing_certificate_uses_period_at_revocation_time() {
     client.update_revocation_period(&admin, &10u32);
     assert_eq!(client.get_revocation_challenge_period(), 10);
     assert_eq!(
-        client
-            .get_certificate(&admin, &cert_id)
-            .revocation_deadline,
+        client.get_certificate(&admin, &cert_id).revocation_deadline,
         Some(deadline)
     );
 
@@ -11856,7 +11871,8 @@ fn test_pause_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id)
+            < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.pause_course(&instructor, &course_id);
@@ -11886,7 +11902,8 @@ fn test_unpause_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id)
+            < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.unpause_course(&instructor, &course_id);
@@ -11916,7 +11933,8 @@ fn test_reject_course_extends_course_ttl() {
 
     advance_below_course_ttl_threshold(&env);
     assert!(
-        course_ttl(&env, &contract_id, &course_id) < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
+        course_ttl(&env, &contract_id, &course_id)
+            < StellarTalentsContract::PERSISTENT_TTL_THRESHOLD
     );
 
     client.reject_course(
@@ -12154,9 +12172,10 @@ fn benchmark_bulk_revoke_course_certificates_100_items() {
                 .set(&DataKey::Certificate(certificate_id.clone()), &certificate);
             certificate_ids.push_back(certificate_id);
         }
-        env.storage()
-            .persistent()
-            .set(&DataKey::CourseCertificates(course_id.clone()), &certificate_ids);
+        env.storage().persistent().set(
+            &DataKey::CourseCertificates(course_id.clone()),
+            &certificate_ids,
+        );
     });
 
     let cpu_before = env.cost_estimate().budget().cpu_instruction_cost();
@@ -13032,7 +13051,10 @@ fn test_list_courses_clamps_limit_to_max_page_size() {
         page.get(StellarTalentsContract::MAX_PAGE_SIZE - 1).unwrap(),
         String::from_str(
             &env,
-            &format!("COURSE-PAGE-{:03}", StellarTalentsContract::MAX_PAGE_SIZE - 1)
+            &format!(
+                "COURSE-PAGE-{:03}",
+                StellarTalentsContract::MAX_PAGE_SIZE - 1
+            )
         )
     );
 
@@ -13151,7 +13173,11 @@ fn test_list_courses_offset_and_limit_past_end_never_panics() {
 
         assert_eq!(page.len(), end - start, "seed {seed}");
         for i in 0..page.len() {
-            assert_eq!(page.get(i), catalog.get(start + i), "seed {seed}, index {i}");
+            assert_eq!(
+                page.get(i),
+                catalog.get(start + i),
+                "seed {seed}, index {i}"
+            );
         }
     }
 }
@@ -13251,8 +13277,15 @@ fn test_escalation_creates_retrievable_arbitration_case() {
         "case must record the escalating student"
     );
     assert_eq!(case.course_id, course_id, "case must record the course id");
-    assert_eq!(case.fee_paid, fee_per_case, "fee_paid must match config.fee_per_case");
-    assert_eq!(case.status, DisputeStatus::Open, "newly created case must be Open");
+    assert_eq!(
+        case.fee_paid, fee_per_case,
+        "fee_paid must match config.fee_per_case"
+    );
+    assert_eq!(
+        case.status,
+        DisputeStatus::Open,
+        "newly created case must be Open"
+    );
     assert!(
         case.resolved_by.is_none(),
         "an open case must not have a resolver"
@@ -13420,7 +13453,11 @@ fn test_arbitration_cases_indexed_by_student() {
     client.escalate_to_arbitration(&student, &String::from_str(&env, "COURSE-ARB-STUDENT-B"));
 
     let cases = client.get_arbitration_cases_by_student(&student);
-    assert_eq!(cases.len(), 2, "both of the student's disputes must be indexed");
+    assert_eq!(
+        cases.len(),
+        2,
+        "both of the student's disputes must be indexed"
+    );
     assert_eq!(
         cases.get(0).unwrap().course_id,
         String::from_str(&env, "COURSE-ARB-STUDENT-A")
@@ -13757,14 +13794,7 @@ fn test_full_lifecycle_dispute_resolved_for_student() {
 
     // Resolve for the student: the fee is refunded from the contract.
     let reason = String::from_str(&env, "COURSE_NOT_DELIVERED");
-    client.resolve_arbitration(
-        &admin,
-        &sec_admin,
-        &student,
-        &course_id,
-        &true,
-        &reason,
-    );
+    client.resolve_arbitration(&admin, &sec_admin, &student, &course_id, &true, &reason);
 
     // Final balances: student made whole on the fee, instructor earnings and
     // treasury revenue are unchanged by the dispute outcome.
@@ -13871,14 +13901,7 @@ fn test_full_lifecycle_dispute_resolved_for_instructor() {
 
     // Resolve for the instructor: the fee is paid out of the contract.
     let reason = String::from_str(&env, "STUDENT_CLAIM_NOT_SUBSTANTIATED");
-    client.resolve_arbitration(
-        &admin,
-        &sec_admin,
-        &student,
-        &course_id,
-        &false,
-        &reason,
-    );
+    client.resolve_arbitration(&admin, &sec_admin, &student, &course_id, &false, &reason);
 
     // Final balances: the student's fee is forfeited to the instructor; the
     // enrollment split itself is untouched.
@@ -13932,7 +13955,13 @@ fn test_instructor_can_escalate_arbitration() {
 
     let fee_per_case = 5_000_000i128;
     let _student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-ARB-INSTRUCTOR", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-ARB-INSTRUCTOR",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-ARB-INSTRUCTOR");
 
@@ -13967,7 +13996,13 @@ fn test_arbitration_timeout_boundary_auto_refunds_caller() {
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-ARB-TIMEOUT", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-ARB-TIMEOUT",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-ARB-TIMEOUT");
 
@@ -14035,7 +14070,13 @@ fn test_resolve_arbitration_after_timeout_rejected() {
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-ARB-LATE", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-ARB-LATE",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-ARB-LATE");
 
@@ -14066,7 +14107,13 @@ fn test_arbitration_timeout_cannot_claim_resolved_case() {
 
     let fee_per_case = 5_000_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-ARB-SETTLED", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-ARB-SETTLED",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-ARB-SETTLED");
 
@@ -14102,7 +14149,13 @@ fn test_arbitration_auto_refund_triggers_after_window_elapses() {
 
     let fee_per_case = 10_000_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-322-TIMEOUT", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-322-TIMEOUT",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-322-TIMEOUT");
 
@@ -14148,7 +14201,13 @@ fn test_arbitration_auto_refund_returns_fee_to_caller() {
 
     let fee_per_case = 7_500_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-322-FEE-RETURN", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-322-FEE-RETURN",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-322-FEE-RETURN");
 
@@ -14185,7 +14244,13 @@ fn test_arbitration_auto_refund_emits_event_with_correct_payload() {
 
     let fee_per_case = 3_000_000i128;
     let student = setup_arbitration(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-322-EVENT", fee_per_case,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-322-EVENT",
+        fee_per_case,
     );
     let course_id = String::from_str(&env, "COURSE-322-EVENT");
 
@@ -14206,8 +14271,14 @@ fn test_arbitration_auto_refund_emits_event_with_correct_payload() {
             .try_into_val(&env)
             .unwrap();
 
-    assert_eq!(event_caller, student, "event must name the escalating caller");
-    assert_eq!(event_course, course_id, "event must name the dispute course");
+    assert_eq!(
+        event_caller, student,
+        "event must name the escalating caller"
+    );
+    assert_eq!(
+        event_course, course_id,
+        "event must name the dispute course"
+    );
     assert_eq!(
         event_fee, fee_per_case,
         "event must report the full escalation fee"
@@ -14313,7 +14384,13 @@ mod invariants {
         let price: i128 = 1_000_000_000;
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &price);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-01", price,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-01",
+            price,
         );
         let course_id = String::from_str(&env, "COURSE-INV-01");
 
@@ -14322,7 +14399,9 @@ mod invariants {
 
         let treasury_fee = token_client.balance(&treasury);
         let instructor_credit = client.get_instructor_earnings(&instructor, &token_id);
-        let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+        let enrollment = client
+            .get_enrollment(&student, &student, &course_id)
+            .unwrap();
         let course = client.get_course(&course_id).unwrap();
 
         assert_eq!(token_client.balance(&student), 0);
@@ -14347,7 +14426,13 @@ mod invariants {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-02", 500_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-02",
+            500_000_000,
         );
         let course_id = String::from_str(&env, "COURSE-INV-02");
 
@@ -14365,7 +14450,13 @@ mod invariants {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-03", 400_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-03",
+            400_000_000,
         );
         client.enroll(&student, &String::from_str(&env, "COURSE-INV-03"));
 
@@ -14392,7 +14483,13 @@ mod invariants {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-04", 600_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-04",
+            600_000_000,
         );
         let course_id = String::from_str(&env, "COURSE-INV-04");
         let cert_id = String::from_str(&env, "CERT-INV-04");
@@ -14464,7 +14561,13 @@ mod invariants {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-06", 500_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-06",
+            500_000_000,
         );
         client.enroll(&student, &String::from_str(&env, "COURSE-INV-06"));
 
@@ -14483,7 +14586,13 @@ mod invariants {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &1_000_000_000);
         register_and_approve_course(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-06B", 500_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-06B",
+            500_000_000,
         );
         client.enroll(&student, &String::from_str(&env, "COURSE-INV-06B"));
 
@@ -14506,13 +14615,22 @@ mod invariants {
 
         let fee_per_case = 5_000_000i128;
         let student = setup_arbitration(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-07", fee_per_case,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-07",
+            fee_per_case,
         );
         let course_id = String::from_str(&env, "COURSE-INV-07");
 
         let held_before = token_client.balance(&contract_id);
         client.escalate_to_arbitration(&student, &course_id);
-        assert_eq!(token_client.balance(&contract_id) - held_before, fee_per_case);
+        assert_eq!(
+            token_client.balance(&contract_id) - held_before,
+            fee_per_case
+        );
 
         env.mock_all_auths_allowing_non_root_auth();
         client.resolve_arbitration(
@@ -14535,7 +14653,13 @@ mod invariants {
         let client = StellarTalentsContractClient::new(&env, &contract_id);
 
         let student = setup_arbitration(
-            &env, &client, &token_id, &admin, &instructor, "COURSE-INV-07B", 5_000_000,
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &instructor,
+            "COURSE-INV-07B",
+            5_000_000,
         );
         let course_id = String::from_str(&env, "COURSE-INV-07B");
 
@@ -14749,7 +14873,13 @@ fn test_enroll_rolls_back_when_second_split_transfer_fails() {
 
     let price = 100_000_000i128;
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-SPLIT-FAIL", price,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-SPLIT-FAIL",
+        price,
     );
     let course_id = String::from_str(&env, "COURSE-SPLIT-FAIL");
 
@@ -14757,7 +14887,10 @@ fn test_enroll_rolls_back_when_second_split_transfer_fails() {
     // (contract → treasury) panics.
     token.fail_on_transfer(&2);
     let result = client.try_enroll(&student, &course_id);
-    assert!(result.is_err(), "enroll must fail when the split transfer fails");
+    assert!(
+        result.is_err(),
+        "enroll must fail when the split transfer fails"
+    );
 
     // No Enrollment record
     assert!(!client.is_enrolled(&student, &course_id));
@@ -14898,7 +15031,8 @@ fn test_enroll_has_no_intermediate_escrow_holder() {
     // Funds are fully accounted for by the student, treasury and the course
     // contract's earnings ledger — nothing is parked in a third party.
     assert_eq!(
-        token_client.balance(&student) + token_client.balance(&treasury)
+        token_client.balance(&student)
+            + token_client.balance(&treasury)
             + token_client.balance(&contract_id),
         funded
     );
@@ -14953,13 +15087,31 @@ fn test_reconciliation_instructor_earnings_match_contract_balance() {
     }
 
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "RECON-A", 1_000_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "RECON-A",
+        1_000_000_000,
     );
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor_2, "RECON-B", 500_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor_2,
+        "RECON-B",
+        500_000_000,
     );
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "RECON-C", 300_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "RECON-C",
+        300_000_000,
     );
     let course_a = String::from_str(&env, "RECON-A");
     let course_b = String::from_str(&env, "RECON-B");
@@ -15016,7 +15168,13 @@ fn test_enroll_rejects_fee_on_transfer_token() {
     let (token_id, token) =
         setup_non_standard_token(&env, &client, &admin, &student, 1_000_000_000);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-FEE-TOKEN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-FEE-TOKEN",
+        100_000_000,
     );
 
     token.set_transfer_fee_bps(&100); // 1% fee on every transfer
@@ -15038,7 +15196,13 @@ fn test_withdraw_earnings_with_fee_on_transfer_token_underpays_instructor() {
         setup_non_standard_token(&env, &client, &admin, &student, 1_000_000_000);
     let price = 100_000_000i128;
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-FEE-WITHDRAW", price,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-FEE-WITHDRAW",
+        price,
     );
 
     // Token behaves normally at enrollment...
@@ -15085,7 +15249,15 @@ fn test_registry_lists_each_instructor_once() {
         "REG-B",
         100_000_000,
     );
-    register_and_approve_course(&env, &client, &token_id, &admin, &other, "REG-C", 100_000_000);
+    register_and_approve_course(
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &other,
+        "REG-C",
+        100_000_000,
+    );
 
     let registry = client.get_all_instructors(&admin);
     assert_eq!(registry.len(), 2);
@@ -15160,11 +15332,9 @@ fn test_pre_upgrade_instructor_is_not_relisted_without_lookup_key() {
 
     // Simulate a contract deployed before InstructorRegisteredKey existed.
     env.as_contract(&contract_id, || {
-        env.storage()
-            .persistent()
-            .remove(&InstructorRegisteredKey {
-                instructor: instructor.clone(),
-            });
+        env.storage().persistent().remove(&InstructorRegisteredKey {
+            instructor: instructor.clone(),
+        });
     });
 
     register_and_approve_course(
@@ -15280,7 +15450,9 @@ fn test_issue245_re_enroll_preserves_history_two_attempts() {
     assert!(history.get(0).unwrap().completed);
     assert!(history.get(1).unwrap().completed);
 
-    let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+    let enrollment = client
+        .get_enrollment(&student, &student, &course_id)
+        .unwrap();
     assert!(!enrollment.completed);
     assert_eq!(enrollment.amount_paid, price);
 }
@@ -15372,7 +15544,10 @@ fn test_issue246_request_refund_at_window_ledger_accepted() {
     });
     client.request_refund(&student, &course_id);
     assert_eq!(
-        client.get_refund_request(&student, &course_id).unwrap().status,
+        client
+            .get_refund_request(&student, &course_id)
+            .unwrap()
+            .status,
         RefundStatus::Pending
     );
 }
@@ -15559,7 +15734,12 @@ fn test_issue239_get_certificate_third_party_rejected() {
     );
     let course_id = String::from_str(&env, "CERT-ISSUE239");
     client.enroll(&student, &course_id);
-    client.mark_completed(&admin, &student, &course_id, &Some(String::from_str(&env, "evidence")));
+    client.mark_completed(
+        &admin,
+        &student,
+        &course_id,
+        &Some(String::from_str(&env, "evidence")),
+    );
     let cert_id = String::from_str(&env, "CERT239");
     client.issue_certificate(
         &admin,
@@ -15593,7 +15773,12 @@ fn test_issue250_challenge_revocation_timing() {
     );
     let course_id = String::from_str(&env, "CERT-ISSUE250");
     client.enroll(&student, &course_id);
-    client.mark_completed(&admin, &student, &course_id, &Some(String::from_str(&env, "evidence")));
+    client.mark_completed(
+        &admin,
+        &student,
+        &course_id,
+        &Some(String::from_str(&env, "evidence")),
+    );
     let cert_id = String::from_str(&env, "CERT250");
     client.issue_certificate(
         &admin,
@@ -15630,7 +15815,12 @@ fn test_issue250_challenge_revocation_after_deadline() {
     );
     let course_id = String::from_str(&env, "CERT-ISSUE250B");
     client.enroll(&student, &course_id);
-    client.mark_completed(&admin, &student, &course_id, &Some(String::from_str(&env, "evidence")));
+    client.mark_completed(
+        &admin,
+        &student,
+        &course_id,
+        &Some(String::from_str(&env, "evidence")),
+    );
     let cert_id = String::from_str(&env, "CERT250B");
     client.issue_certificate(
         &admin,
@@ -15671,8 +15861,18 @@ fn test_issue251_bulk_revoke_counts() {
     let course_id = String::from_str(&env, "COURSE-251");
     client.enroll(&student1, &course_id);
     client.enroll(&student2, &course_id);
-    client.mark_completed(&admin, &student1, &course_id, &Some(String::from_str(&env, "e1")));
-    client.mark_completed(&admin, &student2, &course_id, &Some(String::from_str(&env, "e2")));
+    client.mark_completed(
+        &admin,
+        &student1,
+        &course_id,
+        &Some(String::from_str(&env, "e1")),
+    );
+    client.mark_completed(
+        &admin,
+        &student2,
+        &course_id,
+        &Some(String::from_str(&env, "e2")),
+    );
     let cert1 = String::from_str(&env, "CERT251-1");
     let cert2 = String::from_str(&env, "CERT251-2");
     client.issue_certificate(
@@ -15851,11 +16051,7 @@ fn test_issue249_prerequisites() {
     );
     let mut prereqs = soroban_sdk::Vec::new(&env);
     prereqs.push_back(String::from_str(&env, "PREREQ-BASE"));
-    client.set_prerequisite_courses(
-        &instructor,
-        &String::from_str(&env, "PREREQ-ADV"),
-        &prereqs,
-    );
+    client.set_prerequisite_courses(&instructor, &String::from_str(&env, "PREREQ-ADV"), &prereqs);
 
     // Should fail - no cert
     let res = client.try_enroll(&student, &String::from_str(&env, "PREREQ-ADV"));
@@ -15980,7 +16176,9 @@ fn test_issue242_freeze_pauses_active_courses() {
         100_000_000,
     );
     client.freeze_instructor(&admin, &instructor);
-    let course = client.get_course(&String::from_str(&env, "FREEZE-PAUSE")).unwrap();
+    let course = client
+        .get_course(&String::from_str(&env, "FREEZE-PAUSE"))
+        .unwrap();
     assert_eq!(course.status, CourseStatus::Paused);
 }
 
@@ -16620,9 +16818,10 @@ fn test_migrate_panics_on_repeated_call_after_manual_version_advance() {
     // Explicitly write the current schema version into storage to simulate
     // a state where a previous successful migration has already run.
     env.as_contract(&contract_id, || {
-        env.storage()
-            .instance()
-            .set(&DataKey2::StorageSchemaVersion, &StellarTalentsContract::STORAGE_SCHEMA_VERSION);
+        env.storage().instance().set(
+            &DataKey2::StorageSchemaVersion,
+            &StellarTalentsContract::STORAGE_SCHEMA_VERSION,
+        );
     });
 
     // A repeated migrate() call must be rejected.
@@ -16870,7 +17069,10 @@ fn test_course_certificates_index_grows_per_issuance() {
     );
     let final_index = client.get_course_certificates(&course_id);
     assert_eq!(final_index.len(), 3);
-    assert_eq!(final_index.get(2).unwrap(), String::from_str(&env, "CERT-IDX-320-C"));
+    assert_eq!(
+        final_index.get(2).unwrap(),
+        String::from_str(&env, "CERT-IDX-320-C")
+    );
 }
 
 mod issues_346;
@@ -16923,7 +17125,13 @@ fn test_pause_course_by_instructor_succeeds() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-BY-INSTRUCTOR");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-BY-INSTRUCTOR", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-PAUSE-BY-INSTRUCTOR",
+        100_000_000,
     );
     client.pause_course(&instructor, &course_id);
     let course = client.get_course(&course_id).unwrap();
@@ -16935,7 +17143,13 @@ fn test_pause_course_by_admin_succeeds() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-BY-ADMIN");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-BY-ADMIN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-PAUSE-BY-ADMIN",
+        100_000_000,
     );
     // Admin is neither the instructor nor otherwise related to the course,
     // but must still be allowed to pause it.
@@ -16950,7 +17164,13 @@ fn test_pause_course_by_unrelated_caller_rejected() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-PAUSE-UNRELATED");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-PAUSE-UNRELATED", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-PAUSE-UNRELATED",
+        100_000_000,
     );
     // A random caller who is neither the instructor nor an admin must be rejected.
     let stranger = Address::generate(&env);
@@ -16965,7 +17185,13 @@ fn test_unpause_course_by_instructor_succeeds() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-BY-INSTRUCTOR");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-BY-INSTRUCTOR", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-UNPAUSE-BY-INSTRUCTOR",
+        100_000_000,
     );
     client.pause_course(&instructor, &course_id);
     client.unpause_course(&instructor, &course_id);
@@ -16978,7 +17204,13 @@ fn test_unpause_course_by_admin_succeeds() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-BY-ADMIN");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-BY-ADMIN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-UNPAUSE-BY-ADMIN",
+        100_000_000,
     );
     client.pause_course(&instructor, &course_id);
     client.unpause_course(&admin, &course_id);
@@ -16992,7 +17224,13 @@ fn test_unpause_course_by_unrelated_caller_rejected() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-UNRELATED");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-UNRELATED", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-UNPAUSE-UNRELATED",
+        100_000_000,
     );
     client.pause_course(&instructor, &course_id);
     let stranger = Address::generate(&env);
@@ -17005,7 +17243,13 @@ fn test_unpause_course_by_frozen_instructor_rejected() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-FROZEN");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-FROZEN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-UNPAUSE-FROZEN",
+        100_000_000,
     );
     // freeze_instructor() auto-pauses the instructor's courses.
     client.freeze_instructor(&admin, &instructor);
@@ -17020,7 +17264,13 @@ fn test_unpause_course_by_admin_overrides_frozen_instructor() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let course_id = String::from_str(&env, "COURSE-UNPAUSE-FROZEN-ADMIN");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-UNPAUSE-FROZEN-ADMIN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-UNPAUSE-FROZEN-ADMIN",
+        100_000_000,
     );
     client.freeze_instructor(&admin, &instructor);
     // Admin is exempt from the frozen-instructor restriction.
@@ -17147,7 +17397,13 @@ fn test_batch_enroll_rejects_when_one_course_at_capacity() {
     client.enroll(&first_student, &full_course_id);
     let open_course_id = String::from_str(&env, "COURSE-CAP-BATCH-OPEN");
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-CAP-BATCH-OPEN", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-CAP-BATCH-OPEN",
+        100_000_000,
     );
     // Batch-enroll a second student into the open course and the full course —
     // the whole batch must fail because one course is at capacity.
@@ -17518,7 +17774,9 @@ fn test_total_earned_increments_per_enrollment() {
         let student = Address::generate(&env);
         token::StellarAssetClient::new(&env, &token_id).mint(&student, &100_000_000_000);
         client.enroll(&student, &course_id);
-        let enrollment = client.get_enrollment(&student, &student, &course_id).unwrap();
+        let enrollment = client
+            .get_enrollment(&student, &student, &course_id)
+            .unwrap();
         assert_eq!(enrollment.instructor_amount, instructor_share);
         assert_eq!(enrollment.platform_amount, platform_share);
         let course = client.get_course(&course_id).unwrap();
@@ -17989,14 +18247,7 @@ fn test_arbitration_resolved_event_for_student_outcome() {
     client.escalate_to_arbitration(&student, &course_id);
     let reason = String::from_str(&env, "COURSE_NOT_DELIVERED");
     env.mock_all_auths_allowing_non_root_auth();
-    client.resolve_arbitration(
-        &admin,
-        &sec_admin,
-        &student,
-        &course_id,
-        &true,
-        &reason,
-    );
+    client.resolve_arbitration(&admin, &sec_admin, &student, &course_id, &true, &reason);
     let resolved_at_ledger = env.ledger().sequence();
     let (outcome_topic, event) = get_arbitration_resolved_event(&env, &contract_id);
     // The outcome topic distinguishes a student-win resolution.
@@ -18008,10 +18259,7 @@ fn test_arbitration_resolved_event_for_student_outcome() {
     // Every payload field must match the case record and the resolving admins.
     assert_eq!(event.case_id, course_id, "case_id is the course id");
     assert_eq!(event.course_id, course_id, "course_id must be carried");
-    assert_eq!(
-        event.caller, student,
-        "caller is the escalating student"
-    );
+    assert_eq!(event.caller, student, "caller is the escalating student");
     assert_eq!(
         event.instructor, instructor,
         "instructor recorded when the case was opened"
@@ -18063,14 +18311,7 @@ fn test_arbitration_resolved_event_for_instructor_outcome() {
     client.escalate_to_arbitration(&student, &course_id);
     let reason = String::from_str(&env, "STUDENT_CLAIM_NOT_SUBSTANTIATED");
     env.mock_all_auths_allowing_non_root_auth();
-    client.resolve_arbitration(
-        &admin,
-        &sec_admin,
-        &student,
-        &course_id,
-        &false,
-        &reason,
-    );
+    client.resolve_arbitration(&admin, &sec_admin, &student, &course_id, &false, &reason);
     let resolved_at_ledger = env.ledger().sequence();
     let (outcome_topic, event) = get_arbitration_resolved_event(&env, &contract_id);
     // The outcome topic distinguishes an instructor-win resolution.
@@ -18149,10 +18390,7 @@ fn test_data_key_variant_count_at_or_below_limit() {
         "DataKey has {} variants; the contracttype XDR limit is 50 — add new keys to DataKey2",
         DataKey::VARIANT_COUNT
     );
-    assert_eq!(
-        DataKey::VARIANT_HEADROOM,
-        50 - DataKey::VARIANT_COUNT
-    );
+    assert_eq!(DataKey::VARIANT_HEADROOM, 50 - DataKey::VARIANT_COUNT);
 }
 #[test]
 fn test_data_key2_overflow_variant_count_at_or_below_limit() {
@@ -18163,10 +18401,7 @@ fn test_data_key2_overflow_variant_count_at_or_below_limit() {
         DataKey2::VARIANT_COUNT
     );
     assert_eq!(DataKey2::VARIANT_LIMIT, DataKey::VARIANT_LIMIT);
-    assert_eq!(
-        DataKey2::VARIANT_HEADROOM,
-        50 - DataKey2::VARIANT_COUNT
-    );
+    assert_eq!(DataKey2::VARIANT_HEADROOM, 50 - DataKey2::VARIANT_COUNT);
 }
 // ============================================================
 // STORAGE KEY LAYOUT: INSTANCE VS PERSISTENT (#343)
@@ -18181,12 +18416,28 @@ fn test_singleton_config_keys_use_instance_storage() {
             ("SecondaryAdmin", DataKey::SecondaryAdmin),
             ("Treasury", DataKey::Treasury),
         ] {
-            assert!(env.storage().instance().has(&key), "{} missing from instance storage", name);
-            assert!(!env.storage().persistent().has(&key), "{} must not be in persistent storage", name);
-            assert!(!env.storage().temporary().has(&key), "{} must not be in temporary storage", name);
+            assert!(
+                env.storage().instance().has(&key),
+                "{} missing from instance storage",
+                name
+            );
+            assert!(
+                !env.storage().persistent().has(&key),
+                "{} must not be in persistent storage",
+                name
+            );
+            assert!(
+                !env.storage().temporary().has(&key),
+                "{} must not be in temporary storage",
+                name
+            );
         }
         let stored_admin: Address = env.storage().instance().get(&DataKey::Admin).unwrap();
-        let stored_sec: Address = env.storage().instance().get(&DataKey::SecondaryAdmin).unwrap();
+        let stored_sec: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::SecondaryAdmin)
+            .unwrap();
         let stored_treasury: Address = env.storage().instance().get(&DataKey::Treasury).unwrap();
         assert_eq!(stored_admin, admin);
         assert_eq!(stored_sec, sec_admin);
@@ -18221,13 +18472,28 @@ fn test_per_entity_record_keys_use_persistent_storage() {
     env.as_contract(&contract_id, || {
         let keys = [
             ("Course(id)", DataKey::Course(course_id.clone())),
-            ("Enrollment(student, course_id)", DataKey::Enrollment(student.clone(), course_id.clone())),
+            (
+                "Enrollment(student, course_id)",
+                DataKey::Enrollment(student.clone(), course_id.clone()),
+            ),
             ("Certificate(id)", DataKey::Certificate(cert_id.clone())),
         ];
         for (name, key) in keys {
-            assert!(env.storage().persistent().has(&key), "{} missing from persistent storage", name);
-            assert!(!env.storage().instance().has(&key), "{} must not be in instance storage", name);
-            assert!(!env.storage().temporary().has(&key), "{} must not be in temporary storage", name);
+            assert!(
+                env.storage().persistent().has(&key),
+                "{} missing from persistent storage",
+                name
+            );
+            assert!(
+                !env.storage().instance().has(&key),
+                "{} must not be in instance storage",
+                name
+            );
+            assert!(
+                !env.storage().temporary().has(&key),
+                "{} must not be in temporary storage",
+                name
+            );
         }
     });
 }
@@ -18299,7 +18565,15 @@ fn test_total_active_enrollments_unchanged_by_bulk_revoke() {
     // Two certified graduates plus one still-active enrollment so the counter is non-zero.
     for cert_name in ["CERT-TAE-REVOKE-0", "CERT-TAE-REVOKE-1"] {
         let student = Address::generate(&env);
-        enroll_and_certify(&env, &client, &token_id, &admin, &student, "COURSE-TAE-REVOKE", cert_name);
+        enroll_and_certify(
+            &env,
+            &client,
+            &token_id,
+            &admin,
+            &student,
+            "COURSE-TAE-REVOKE",
+            cert_name,
+        );
     }
     let active_student = Address::generate(&env);
     token::StellarAssetClient::new(&env, &token_id).mint(&active_student, &100_000_000_000);
@@ -18322,25 +18596,54 @@ fn test_data_key2_write_does_not_overwrite_data_key_entries() {
     env.as_contract(&contract_id, || {
         // DataKey entries written first, in both storage types. Pairs share
         // enum position and payload shape with the DataKey2 keys below.
-        env.storage().instance().set(&DataKey::Course(id.clone()), &1u32);
-        env.storage().instance().set(&DataKey::CourseInstructorRef(id.clone()), &2u32);
-        env.storage().instance().set(&DataKey::Enrollment(addr.clone(), id.clone()), &3u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::Course(id.clone()), &1u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::CourseInstructorRef(id.clone()), &2u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::Enrollment(addr.clone(), id.clone()), &3u32);
         env.storage().instance().set(&DataKey::Admin, &4u32);
-        env.storage().instance().set(&DataKey::SecondaryAdmin, &5u32);
-        env.storage().persistent().set(&DataKey::Certificate(id.clone()), &6u32);
-        env.storage().persistent().set(&DataKey::StudentBlocked(addr.clone()), &7u32);
-        env.storage().instance().set(&DataKey2::HighValueCourseThreshold, &100u32);
-        env.storage().instance().set(&DataKey2::HighValueCourseApproval(id.clone()), &101u32);
-        env.storage().instance().set(&DataKey2::CourseArbitrationCases(id.clone()), &102u32);
-        env.storage().instance().set(&DataKey2::CurrentWasmHash, &103u32);
-        env.storage().instance().set(&DataKey2::StorageSchemaVersion, &104u32);
-        env.storage().persistent().set(&DataKey2::CourseArbitrationCases(id.clone()), &105u32);
-        env.storage().persistent().set(&DataKey2::StudentArbitrationCases(addr.clone()), &106u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::SecondaryAdmin, &5u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Certificate(id.clone()), &6u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::StudentBlocked(addr.clone()), &7u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::HighValueCourseThreshold, &100u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::HighValueCourseApproval(id.clone()), &101u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::CourseArbitrationCases(id.clone()), &102u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::CurrentWasmHash, &103u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::StorageSchemaVersion, &104u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey2::CourseArbitrationCases(id.clone()), &105u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey2::StudentArbitrationCases(addr.clone()), &106u32);
         let get_i = |k: &DataKey| env.storage().instance().get::<DataKey, u32>(k);
         let get_p = |k: &DataKey| env.storage().persistent().get::<DataKey, u32>(k);
         assert_eq!(get_i(&DataKey::Course(id.clone())), Some(1));
         assert_eq!(get_i(&DataKey::CourseInstructorRef(id.clone())), Some(2));
-        assert_eq!(get_i(&DataKey::Enrollment(addr.clone(), id.clone())), Some(3));
+        assert_eq!(
+            get_i(&DataKey::Enrollment(addr.clone(), id.clone())),
+            Some(3)
+        );
         assert_eq!(get_i(&DataKey::Admin), Some(4));
         assert_eq!(get_i(&DataKey::SecondaryAdmin), Some(5));
         assert_eq!(get_p(&DataKey::Certificate(id.clone())), Some(6));
@@ -18354,32 +18657,71 @@ fn test_data_key2_read_after_data_key_write_returns_original_value() {
     let id = String::from_str(&env, "COLLIDE-002");
     let addr = Address::generate(&env);
     env.as_contract(&contract_id, || {
-        env.storage().instance().set(&DataKey2::HighValueCourseThreshold, &200u32);
-        env.storage().instance().set(&DataKey2::HighValueCourseApproval(id.clone()), &201u32);
-        env.storage().instance().set(&DataKey2::CurrentWasmHash, &202u32);
-        env.storage().instance().set(&DataKey2::StorageSchemaVersion, &203u32);
-        env.storage().persistent().set(&DataKey2::CourseArbitrationCases(id.clone()), &204u32);
-        env.storage().persistent().set(&DataKey2::StudentArbitrationCases(addr.clone()), &205u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::HighValueCourseThreshold, &200u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::HighValueCourseApproval(id.clone()), &201u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::CurrentWasmHash, &202u32);
+        env.storage()
+            .instance()
+            .set(&DataKey2::StorageSchemaVersion, &203u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey2::CourseArbitrationCases(id.clone()), &204u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey2::StudentArbitrationCases(addr.clone()), &205u32);
         // Overwrite every DataKey slot that shares position or payload shape.
-        env.storage().instance().set(&DataKey::Course(id.clone()), &900u32);
-        env.storage().instance().set(&DataKey::CourseInstructorRef(id.clone()), &901u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::Course(id.clone()), &900u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::CourseInstructorRef(id.clone()), &901u32);
         env.storage().instance().set(&DataKey::Admin, &902u32);
-        env.storage().instance().set(&DataKey::SecondaryAdmin, &903u32);
-        env.storage().instance().set(&DataKey::AdminExpiresAt, &904u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::SecondaryAdmin, &903u32);
+        env.storage()
+            .instance()
+            .set(&DataKey::AdminExpiresAt, &904u32);
         env.storage().instance().set(&DataKey::Treasury, &905u32);
-        env.storage().persistent().set(&DataKey::Course(id.clone()), &906u32);
-        env.storage().persistent().set(&DataKey::Certificate(id.clone()), &907u32);
-        env.storage().persistent().set(&DataKey::CourseInstructorRef(id.clone()), &908u32);
-        env.storage().persistent().set(&DataKey::InstructorStats(addr.clone()), &909u32);
-        env.storage().persistent().set(&DataKey::StudentBlocked(addr.clone()), &910u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Course(id.clone()), &906u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Certificate(id.clone()), &907u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::CourseInstructorRef(id.clone()), &908u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::InstructorStats(addr.clone()), &909u32);
+        env.storage()
+            .persistent()
+            .set(&DataKey::StudentBlocked(addr.clone()), &910u32);
         let get_i = |k: &DataKey2| env.storage().instance().get::<DataKey2, u32>(k);
         let get_p = |k: &DataKey2| env.storage().persistent().get::<DataKey2, u32>(k);
         assert_eq!(get_i(&DataKey2::HighValueCourseThreshold), Some(200));
-        assert_eq!(get_i(&DataKey2::HighValueCourseApproval(id.clone())), Some(201));
+        assert_eq!(
+            get_i(&DataKey2::HighValueCourseApproval(id.clone())),
+            Some(201)
+        );
         assert_eq!(get_i(&DataKey2::CurrentWasmHash), Some(202));
         assert_eq!(get_i(&DataKey2::StorageSchemaVersion), Some(203));
-        assert_eq!(get_p(&DataKey2::CourseArbitrationCases(id.clone())), Some(204));
-        assert_eq!(get_p(&DataKey2::StudentArbitrationCases(addr.clone())), Some(205));
+        assert_eq!(
+            get_p(&DataKey2::CourseArbitrationCases(id.clone())),
+            Some(204)
+        );
+        assert_eq!(
+            get_p(&DataKey2::StudentArbitrationCases(addr.clone())),
+            Some(205)
+        );
     });
 }
 
@@ -18494,14 +18836,10 @@ fn test_bulk_revoke_event_revoked_count_matches_newly_revoked() {
     );
     let revoked_count = client.bulk_revoke_course_certificates(&admin, &course_id);
     assert_eq!(revoked_count, 2);
-    let (_event_admin, event_course_id, event_count, _event_ledger): (
-        Address,
-        String,
-        u32,
-        u32,
-    ) = last_event_val(&env, &contract_id, "course_certificates_revoked")
-        .try_into_val(&env)
-        .unwrap();
+    let (_event_admin, event_course_id, event_count, _event_ledger): (Address, String, u32, u32) =
+        last_event_val(&env, &contract_id, "course_certificates_revoked")
+            .try_into_val(&env)
+            .unwrap();
     assert_eq!(event_course_id, course_id);
     assert_eq!(event_count, revoked_count);
 }
@@ -18534,14 +18872,10 @@ fn test_bulk_revoke_event_ledger_matches_current_sequence() {
         l.sequence_number = revoke_ledger;
     });
     client.bulk_revoke_course_certificates(&admin, &course_id);
-    let (_event_admin, _event_course_id, _event_count, event_ledger): (
-        Address,
-        String,
-        u32,
-        u32,
-    ) = last_event_val(&env, &contract_id, "course_certificates_revoked")
-        .try_into_val(&env)
-        .unwrap();
+    let (_event_admin, _event_course_id, _event_count, event_ledger): (Address, String, u32, u32) =
+        last_event_val(&env, &contract_id, "course_certificates_revoked")
+            .try_into_val(&env)
+            .unwrap();
     assert_eq!(event_ledger, revoke_ledger);
     assert_eq!(event_ledger, env.ledger().sequence());
 }
@@ -18570,14 +18904,10 @@ fn test_bulk_revoke_event_admin_matches_calling_admin() {
         "CERT-EVT-BULK-ADMIN",
     );
     client.bulk_revoke_course_certificates(&admin, &course_id);
-    let (event_admin, _event_course_id, _event_count, _event_ledger): (
-        Address,
-        String,
-        u32,
-        u32,
-    ) = last_event_val(&env, &contract_id, "course_certificates_revoked")
-        .try_into_val(&env)
-        .unwrap();
+    let (event_admin, _event_course_id, _event_count, _event_ledger): (Address, String, u32, u32) =
+        last_event_val(&env, &contract_id, "course_certificates_revoked")
+            .try_into_val(&env)
+            .unwrap();
     assert_eq!(event_admin, admin);
     assert_ne!(event_admin, student);
     assert_ne!(event_admin, instructor);
@@ -18635,7 +18965,10 @@ fn test_approve_course_panic_for_non_pending_course_emits_no_course_approved() {
         &soroban_sdk::Vec::new(&env),
     );
     client.reject_course(&admin, &course_id, &String::from_str(&env, "low quality"));
-    assert_eq!(client.get_course(&course_id).unwrap().status, CourseStatus::Rejected);
+    assert_eq!(
+        client.get_course(&course_id).unwrap().status,
+        CourseStatus::Rejected
+    );
     let result = client.try_approve_course(&admin, &course_id);
     assert!(result.is_err());
     assert!(!has_event(&env, &contract_id, "course_approved"));
@@ -18728,7 +19061,13 @@ fn test_pause_course_emits_course_paused_with_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-EV-PAUSE", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-EV-PAUSE",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-EV-PAUSE");
     client.pause_course(&instructor, &course_id);
@@ -18745,7 +19084,13 @@ fn test_unpause_course_emits_course_unpaused_with_course_id() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-EV-UNPAUSE", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-EV-UNPAUSE",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-EV-UNPAUSE");
     client.pause_course(&instructor, &course_id);
@@ -18763,7 +19108,13 @@ fn test_pause_unpause_events_not_emitted_when_caller_unauthorized() {
     let (env, contract_id, token_id, admin, _sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-EV-UNAUTH", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-EV-UNAUTH",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-EV-UNAUTH");
     let stranger = Address::generate(&env);
@@ -18783,7 +19134,13 @@ fn test_archive_course_emits_course_archived_with_course_id() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-EV-ARCHIVE", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-EV-ARCHIVE",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-EV-ARCHIVE");
     client.pause_course(&admin, &course_id);
@@ -18801,7 +19158,13 @@ fn test_course_archived_not_emitted_when_archive_course_panics() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-EV-ARCHIVE-FAIL", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-EV-ARCHIVE-FAIL",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-EV-ARCHIVE-FAIL");
     // Course is still Active, so archive_course panics.
@@ -18821,10 +19184,22 @@ fn test_batch_enroll_free_courses_no_token_transfer() {
     let token_client = token::Client::new(&env, &token_id);
     let starting_balance = token_client.balance(&student);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-FREE-BATCH-1", 0,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-FREE-BATCH-1",
+        0,
     );
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-FREE-BATCH-2", 0,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-FREE-BATCH-2",
+        0,
     );
     let course_ids = soroban_sdk::vec![
         &env,
@@ -18852,7 +19227,13 @@ fn test_free_course_completion_requires_no_payment_but_still_tracked() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     let student = Address::generate(&env);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-FREE-COMPLETE", 0,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-FREE-COMPLETE",
+        0,
     );
     let course_id = String::from_str(&env, "COURSE-FREE-COMPLETE");
     client.enroll(&student, &course_id);
@@ -18900,7 +19281,13 @@ fn test_reject_course_fails_if_not_pending() {
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     // register_and_approve_course leaves the course Active, not Pending.
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-REJECT-NOTPENDING", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-REJECT-NOTPENDING",
+        100_000_000,
     );
     client.reject_course(
         &admin,
@@ -19062,7 +19449,13 @@ fn test_reregister_succeeds_once_cooldown_fully_elapses() {
     let (env, contract_id, token_id, admin, sec_admin, _treasury, instructor) = setup();
     let client = StellarTalentsContractClient::new(&env, &contract_id);
     register_and_approve_course(
-        &env, &client, &token_id, &admin, &instructor, "COURSE-COOLDOWN-REREG", 100_000_000,
+        &env,
+        &client,
+        &token_id,
+        &admin,
+        &instructor,
+        "COURSE-COOLDOWN-REREG",
+        100_000_000,
     );
     let course_id = String::from_str(&env, "COURSE-COOLDOWN-REREG");
     client.pause_course(&admin, &course_id);
@@ -19283,7 +19676,10 @@ fn test_blocking_one_student_does_not_affect_another() {
     assert!(client.is_student_blocked(&blocked_student));
     assert!(!client.is_student_blocked(&other_student));
     // The unaffected student must still be able to enroll normally.
-    client.enroll(&other_student, &String::from_str(&env, "SCOPED-BLOCK-COURSE"));
+    client.enroll(
+        &other_student,
+        &String::from_str(&env, "SCOPED-BLOCK-COURSE"),
+    );
 }
 // ============================================================
 // ISSUE #311 — update_max_courses_limit enforces the new cap
@@ -19484,7 +19880,10 @@ fn test_propose_upgrade_sets_timelocked_effective_ledger() {
     let new_hash = BytesN::from_array(&env, &[7u8; 32]);
     client.propose_upgrade(&admin, &sec_admin, &new_hash);
     let timelock = client.get_upgrade_timelock();
-    assert_eq!(timelock, StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS);
+    assert_eq!(
+        timelock,
+        StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS
+    );
     let pending: PendingUpgrade = env.as_contract(&contract_id, || {
         env.storage()
             .instance()

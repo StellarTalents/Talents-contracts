@@ -61,7 +61,9 @@ fn test_374_admin_cannot_also_be_the_treasury() {
     let admin = Address::generate(&env);
     let sec_admin = Address::generate(&env);
 
-    client.init(&admin, &sec_admin, &admin, &20u32, &50u32, &1000u32, &17_280u32);
+    client.init(
+        &admin, &sec_admin, &admin, &20u32, &50u32, &1000u32, &17_280u32,
+    );
 }
 
 /// The secondary admin cannot be the treasury either.
@@ -77,13 +79,7 @@ fn test_374_secondary_admin_cannot_also_be_the_treasury() {
     let sec_admin = Address::generate(&env);
 
     client.init(
-        &admin,
-        &sec_admin,
-        &sec_admin,
-        &20u32,
-        &50u32,
-        &1000u32,
-        &17_280u32,
+        &admin, &sec_admin, &sec_admin, &20u32, &50u32, &1000u32, &17_280u32,
     );
 }
 
@@ -331,11 +327,7 @@ fn test_377_upgrade_before_the_timelock_elapses_panics() {
         &sec_admin,
         &StellarTalentsContract::MIN_UPGRADE_TIMELOCK_LEDGERS,
     );
-    client.propose_upgrade(
-        &admin,
-        &sec_admin,
-        &BytesN::from_array(&env, &[7u8; 32]),
-    );
+    client.propose_upgrade(&admin, &sec_admin, &BytesN::from_array(&env, &[7u8; 32]));
 
     client.upgrade_contract(&admin, &sec_admin);
 }

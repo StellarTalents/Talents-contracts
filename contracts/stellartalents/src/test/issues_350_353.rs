@@ -120,7 +120,14 @@ fn test_351_raising_the_delay_blocks_an_approvable_course() {
     // Put the governance window (measured from init) well behind us.
     env.ledger().with_mut(|l| l.sequence_number += 1_000);
 
-    register_only(&env, &client, &token_id, &instructor, "COURSE-351-A", 1_000_000_000);
+    register_only(
+        &env,
+        &client,
+        &token_id,
+        &instructor,
+        "COURSE-351-A",
+        1_000_000_000,
+    );
     env.ledger().with_mut(|l| l.sequence_number += 5);
 
     // With no delay this course would approve now. Raise the bar instead.
@@ -138,7 +145,14 @@ fn test_351_lowering_the_delay_releases_a_blocked_course() {
     client.update_min_review_delay(&admin, &50u32);
     assert_eq!(client.get_min_review_delay(), 50);
 
-    register_only(&env, &client, &token_id, &instructor, "COURSE-351-B", 1_000_000_000);
+    register_only(
+        &env,
+        &client,
+        &token_id,
+        &instructor,
+        "COURSE-351-B",
+        1_000_000_000,
+    );
     env.ledger().with_mut(|l| l.sequence_number += 5);
 
     // Blocked at a delay of 50, five ledgers after registration.
@@ -166,7 +180,14 @@ fn test_351_waiting_out_the_delay_also_releases_the_course() {
     env.ledger().with_mut(|l| l.sequence_number += 1_000);
     client.update_min_review_delay(&admin, &50u32);
 
-    register_only(&env, &client, &token_id, &instructor, "COURSE-351-C", 1_000_000_000);
+    register_only(
+        &env,
+        &client,
+        &token_id,
+        &instructor,
+        "COURSE-351-C",
+        1_000_000_000,
+    );
     env.ledger().with_mut(|l| l.sequence_number += 50);
 
     client.approve_course(&admin, &String::from_str(&env, "COURSE-351-C"));
@@ -242,7 +263,9 @@ fn test_352_refunding_the_last_enrollment_archives_the_course() {
     let students = soroban_sdk::Vec::from_array(&env, [student.clone()]);
     client.archive_course(&admin, &sec_admin, &course_id, &Some(students));
 
-    let course = client.get_course(&course_id).expect("archived record exists");
+    let course = client
+        .get_course(&course_id)
+        .expect("archived record exists");
     assert_eq!(course.status, CourseStatus::Archived);
     assert_eq!(course.active_enrollments, 0);
     assert!(course.archived_at_ledger.is_some());

@@ -98,7 +98,15 @@ fn platform_take_on_first_enrollment(
     let student = Address::generate(env);
     token::StellarAssetClient::new(env, token_id).mint(&student, &100_000_000_000);
 
-    register_and_approve_course(env, client, token_id, admin, instructor, course_id, 1_000_000_000);
+    register_and_approve_course(
+        env,
+        client,
+        token_id,
+        admin,
+        instructor,
+        course_id,
+        1_000_000_000,
+    );
 
     let before = token_client.balance(treasury);
     client.enroll(&student, &String::from_str(env, course_id));
@@ -248,7 +256,14 @@ fn test_379_the_index_is_scoped_to_one_course() {
         client.enroll(&student, &String::from_str(&env, course));
     }
 
-    complete_and_certify(&env, &client, &admin, &student, "COURSE-379-B", "CERT-379-B");
+    complete_and_certify(
+        &env,
+        &client,
+        &admin,
+        &student,
+        "COURSE-379-B",
+        "CERT-379-B",
+    );
 
     let b = client.get_course_certificates(&String::from_str(&env, "COURSE-379-B"));
     let c = client.get_course_certificates(&String::from_str(&env, "COURSE-379-C"));
@@ -384,11 +399,8 @@ fn test_380_a_pair_with_no_history_reads_as_empty() {
         1_000_000_000,
     );
 
-    let history = client.get_enrollment_history(
-        &student,
-        &student,
-        &String::from_str(&env, "COURSE-380-D"),
-    );
+    let history =
+        client.get_enrollment_history(&student, &student, &String::from_str(&env, "COURSE-380-D"));
     assert_eq!(history.len(), 0);
 }
 
